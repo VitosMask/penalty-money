@@ -184,7 +184,9 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase, 
       state.kickLeg.rotation.x=kick
       const flight=Math.max(0,Math.min(1,(t-.22)/.68))
       const eased=flight*flight*(3-2*flight)
-      const travel = shotQuality === 'weak' ? 5.2 : shotQuality === 'strong' ? 12.8 : 11.1\n      const lift = shotQuality === 'weak' ? .35 : shotQuality === 'strong' ? 5.2 : 1.85\n      state.ball.position.set(targetX*eased,.34+Math.sin(flight*Math.PI)*lift+(shotQuality === 'strong' ? flight*2.2 : 0),-travel*eased+4.2)
+      const travel = shotQuality === 'weak' ? 5.2 : shotQuality === 'strong' ? 12.8 : 11.1
+      const lift = shotQuality === 'weak' ? .35 : shotQuality === 'strong' ? 5.2 : 1.85
+      state.ball.position.set(targetX*eased,.34+Math.sin(flight*Math.PI)*lift+(shotQuality === 'strong' ? flight*2.2 : 0),-travel*eased+4.2)
       state.ball.rotation.set(eased*5,eased*7,eased*3)
       const dive=Math.max(0,Math.min(1,(t-.24)/.48))
       state.keeper.position.set(keeperX*dive,Math.sin(dive*Math.PI)*.65,-5.25)
