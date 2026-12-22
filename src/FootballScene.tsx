@@ -5,7 +5,7 @@ type Props = { animating: boolean; ballZone: number | null; keeperZone: number |
 
 export default function FootballScene({ animating, ballZone, keeperZone, phase }: Props) {
   const host = useRef<HTMLDivElement>(null)
-  const sceneRef = useRef<{ ball: THREE.Group; keeper: THREE.Group; ballStart: THREE.Vector3; keeperStart: THREE.Vector3; frame: number } | null>(null)
+  const sceneRef = useRef<{ ball: THREE.Group; keeper: THREE.Group; ballStart: THREE.Vector3; keeperStart: THREE.Vector3; kickLeg: THREE.Group; net: THREE.BufferGeometry; netBase: Float32Array } | null>(null)
 
   useEffect(() => {
     if (!host.current) return
@@ -71,9 +71,14 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase }
     }
     bar(.16,3.05,.16,-4.1,1.52,-5.9,postMat); bar(.16,3.05,.16,4.1,1.52,-5.9,postMat); bar(8.35,.16,.16,0,3.02,-5.9,postMat)
     const netMat=new THREE.LineBasicMaterial({color:'#d9e8dc',transparent:true,opacity:.5})
-    for(let x=-4;x<=4.01;x+=.4) line([new THREE.Vector3(x,.08,-5.88),new THREE.Vector3(x,2.95,-5.88),new THREE.Vector3(x,2.95,-7.7)],netMat)
-    for(let y=.12;y<=2.96;y+=.38) line([new THREE.Vector3(-4.05,y,-5.88),new THREE.Vector3(4.05,y,-5.88)],netMat)
-    for(let z=-5.9;z>=-7.7;z-=.35){line([new THREE.Vector3(-4.05,.08,z),new THREE.Vector3(-4.05,2.95,z)],netMat);line([new THREE.Vector3(4.05,.08,z),new THREE.Vector3(4.05,2.95,z)],netMat)}
+    const netPositions:number[]=[]
+    for(let x=-4;x<=4.001;x+=.4){netPositions.push(x,.08,-5.88,x,2.95,-5.88,x,2.95,-7.7)}
+    for(let y=.12;y<=2.961;y+=.38)netPositions.push(-4.05,y,-5.88,4.05,y,-5.88)
+    for(let z=-5.9;z>=-7.701;z-=.35){netPositions.push(-4.05,.08,z,-4.05,2.95,z,4.05,.08,z,4.05,2.95,z)}
+    const netGeometry=new THREE.BufferGeometry()
+    netGeometry.setAttribute('position',new THREE.Float32BufferAttribute(netPositions,3))
+    const netLines=new THREE.LineSegments(netGeometry,netMat);scene.add(netLines)
+    const netBase=new Float32Array(netPositions)
 
     const skin=mat('#d7a47d'), white=mat('#eef1e8'), green=mat('#9ce64a'), orange=mat('#ed762b'), dark=mat('#18242a'), glove=mat('#f1f0dc')
     function person(x:number,z:number,kit:THREE.Material,goalie=false){
@@ -92,6 +97,15 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase }
     keeper.scale.set(.9,.9,.9)
     const shooter=person(-2.25,6.1,white,false)
     shooter.rotation.y=-.12
+    const kickLeg=new THREE.Group()
+    kickLeg.position.set(.2,.62,.03)
+    shooter.add(kickLeg)
+    const thigh=new THREE.Mesh(new THREE.CylinderGeometry(.13,.12,.43,5),dark)
+    thigh.position.y=-.2;kickLeg.add(thigh)
+    const shin=new THREE.Mesh(new THREE.CylinderGeometry(.105,.09,.42,5),dark)
+    shin.position.set(.02,-.58,.08);shin.rotation.x=-.12;kickLeg.add(shin)
+    const boot=new THREE.Mesh(new THREE.BoxGeometry(.2,.13,.36),green)
+    boot.position.set(.02,-.82,.22);kickLeg.add(boot)
     const greenBand=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,.38),green);greenBand.position.set(-2.25,1.35,6.1);scene.add(greenBand)
 
     const ball=new THREE.Group()
@@ -104,7 +118,7 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase }
     }
     ball.position.set(0,.34,4.2);scene.add(ball)
     const ballStart=ball.position.clone(), keeperStart=keeper.position.clone()
-    sceneRef.current={ball,keeper,ballStart,keeperStart,frame:0}
+    sceneRef.current={ball,keeper,ballStart,keeperStart,kickLeg,net:netGeometry,netBase}
 
     const resize=()=>{if(!root.isConnected)return;camera.aspect=root.clientWidth/root.clientHeight;camera.updateProjectionMatrix();renderer.setSize(root.clientWidth,root.clientHeight)}
     const observer=new ResizeObserver(resize);observer.observe(root)
@@ -119,18 +133,39 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase }
     if(!state)return
     state.ball.position.copy(state.ballStart);state.ball.rotation.set(0,0,0)
     state.keeper.position.copy(state.keeperStart);state.keeper.rotation.set(0,0,0)
+    state.kickLeg.rotation.set(0,0,0)
+    state.net.attributes.position.array.set(state.netBase)
+    state.net.attributes.position.needsUpdate=true
     if(!animating || ballZone===null || keeperZone===null)return
     const targetX=(ballZone-1)*2.55
     const keeperX=(keeperZone-1)*2.15
     const start=performance.now()
-    const duration=1150
+    const duration=1550
     let raf=0
     const step=(now:number)=>{
-      const t=Math.min(1,(now-start)/duration), eased=t*t*(3-2*t)
-      state.ball.position.set(targetX*eased,.34+Math.sin(t*Math.PI)*1.9,-11.1*eased+4.2)
+      const t=Math.min(1,(now-start)/duration)
+      // Short backswing, then a sharp forward swing at ball contact.
+      const kick=t<.13 ? -Math.sin(t/.13*Math.PI)*.5 : t<.34 ? Math.sin((t-.13)/.21*Math.PI)*1.12-.5 : .62*Math.exp(-(t-.34)*5)
+      state.kickLeg.rotation.x=kick
+      const flight=Math.max(0,Math.min(1,(t-.22)/.68))
+      const eased=flight*flight*(3-2*flight)
+      state.ball.position.set(targetX*eased,.34+Math.sin(flight*Math.PI)*1.85,-11.1*eased+4.2)
       state.ball.rotation.set(eased*5,eased*7,eased*3)
-      state.keeper.position.set(keeperX*eased,Math.sin(t*Math.PI)*.65,-5.25)
-      state.keeper.rotation.z=(keeperZone===0?1:keeperZone===2?-1:0)*eased*.65
+      const dive=Math.max(0,Math.min(1,(t-.24)/.48))
+      state.keeper.position.set(keeperX*dive,Math.sin(dive*Math.PI)*.65,-5.25)
+      state.keeper.rotation.z=(keeperZone===0?1:keeperZone===2?-1:0)*dive*.65
+      // The ball pushes the goal net backwards after crossing the goal line.
+      const impact=Math.max(0,Math.min(1,(t-.82)/.18))
+      const positions=state.net.attributes.position.array as Float32Array
+      for(let i=0;i<positions.length;i+=3){
+        const x=state.netBase[i],y=state.netBase[i+1],z=state.netBase[i+2]
+        const dx=x-targetX,dy=y-1.35
+        const influence=Math.exp(-(dx*dx/2.1+dy*dy/1.5))
+        positions[i]=x
+        positions[i+1]=y
+        positions[i+2]=z-impact*.72*influence
+      }
+      state.net.attributes.position.needsUpdate=true
       if(t<1)raf=requestAnimationFrame(step)
     }
     raf=requestAnimationFrame(step)
