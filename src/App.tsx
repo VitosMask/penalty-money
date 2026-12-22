@@ -73,7 +73,7 @@ export default function App() {
     setKeeperZone(keeper)
     setBallZone(zone)
     setAnimating(true)
-    window.setTimeout(() => finishTurn(miss ? 'МИМО!' : keeper === zone ? 'СЕЙВ!' : 'ГОЛ!', 'ТВОЙ УДАР', round), 1050)
+    window.setTimeout(() => finishTurn(miss ? 'МИМО!' : keeper === zone ? 'СЕЙВ!' : 'ГОЛ!', 'ТВОЙ УДАР', round), 1600)
   }
 
   function defend() {
@@ -83,7 +83,7 @@ export default function App() {
     setBallZone(aiShot)
     setKeeperZone(zone)
     setAnimating(true)
-    window.setTimeout(() => finishTurn(miss ? 'МИМО!' : aiShot === zone ? 'СЕЙВ!' : 'ГОЛ!', 'УДАР СОПЕРНИКА', round), 1050)
+    window.setTimeout(() => finishTurn(miss ? 'МИМО!' : aiShot === zone ? 'СЕЙВ!' : 'ГОЛ!', 'УДАР СОПЕРНИКА', round), 1600)
   }
 
   function reset() {
