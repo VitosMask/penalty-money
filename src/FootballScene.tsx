@@ -1,8 +1,16 @@
 import { useEffect, useState } from 'react'
 
-type Props = { animating: boolean; ballZone: number | null; keeperZone: number | null; phase: 'shoot' | 'defend' | 'finished'; shotQuality: 'weak' | 'normal' | 'strong' | null }
+type Outcome = 'ГОЛ!' | 'СЕЙВ!' | 'МИМО!'
+type Props = {
+  animating: boolean
+  ballZone: number | null
+  keeperZone: number | null
+  phase: 'shoot' | 'defend' | 'finished'
+  shotQuality: 'weak' | 'normal' | 'strong' | null
+  plannedOutcome: Outcome | null
+}
 
-export default function FootballScene({ animating, ballZone, keeperZone, phase, shotQuality }: Props) {
+export default function FootballScene({ animating, ballZone, keeperZone, phase, shotQuality, plannedOutcome }: Props) {
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {
@@ -27,13 +35,17 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase, 
   const eased = progress * progress * (3 - 2 * progress)
   const weak = shotQuality === 'weak'
   const strong = shotQuality === 'strong'
-  const startX = 50
-  const targetX = 50 + (zone - 1) * 23
-  const ballX = startX + (targetX - startX) * eased
-  const startY = 76
-  const endY = weak ? 59 : strong ? 27 : 43
-  const ballY = startY + (endY - startY) * eased - Math.sin(progress * Math.PI) * (weak ? 2 : strong ? 16 : 9)
-  const keeperX = 50 + (keeper - 1) * 22 * Math.min(1, Math.max(0, (progress - .12) / .62))
+  // Goal mouth in the supplied stadium artwork spans roughly 30–72% of the scene.
+  // Aim points are kept safely inside the posts rather than at the outer edges.
+  const goalX = [39, 50, 61][zone]
+  const keeperXTarget = [39, 50, 61][keeper]
+  const isMiss = plannedOutcome === 'МИМО!'
+  const missX = zone === 0 ? 20 : zone === 2 ? 80 : 50
+  const targetX = isMiss && !weak && !strong ? missX : goalX
+  const targetY = weak ? 58 : strong ? 18 : isMiss ? (zone === 1 ? 18 : 35) : 35
+  const ballX = 50 + (targetX - 50) * eased
+  const ballY = 76 + (targetY - 76) * eased - Math.sin(progress * Math.PI) * (weak ? 1 : strong ? 12 : 5)
+  const keeperX = 50 + (keeperXTarget - 50) * Math.min(1, Math.max(0, (progress - .12) / .62))
 
   return (
     <div className="football-scene" aria-label="Аркадная футбольная сцена 2D">
