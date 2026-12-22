@@ -27,15 +27,20 @@ export default function App() {
   function finishTurn(next: Outcome, role: string, n: number) {
     setOutcome(next)
     setLog(items => [...items, { n, role, outcome: next }])
-    if (role === 'ТВОЙ УДАР') {
-      window.setTimeout(() => {
+    window.setTimeout(() => {
+      setOutcome(null)
+      setBallZone(null)
+      setKeeperZone(null)
+      setZone(1)
+      if (role === 'ТВОЙ УДАР') {
         setPhase('defend')
-        setOutcome(null)
-        setBallZone(null)
-        setKeeperZone(null)
-        setZone(1)
-      }, 1200)
-    }
+      } else if (round < 5) {
+        setRound(v => v + 1)
+        setPhase('shoot')
+      } else {
+        setPhase('finished')
+      }
+    }, 1400)
     if (next === 'ГОЛ!') {
       if (role === 'ТВОЙ УДАР') setPlayerGoals(v => v + 1)
       else setAiGoals(v => v + 1)
@@ -62,21 +67,6 @@ export default function App() {
     setKeeperZone(zone)
     setAnimating(true)
     window.setTimeout(() => finishTurn(miss ? 'МИМО!' : aiShot === zone ? 'СЕЙВ!' : 'ГОЛ!', 'УДАР СОПЕРНИКА', round), 1050)
-  }
-
-  function continueMatch() {
-    if (phase === 'shoot') {
-      setPhase('defend')
-    } else if (round < 5) {
-      setRound(v => v + 1)
-      setPhase('shoot')
-    } else {
-      setPhase('finished')
-    }
-    setOutcome(null)
-    setBallZone(null)
-    setKeeperZone(null)
-    setZone(1)
   }
 
   function reset() {
@@ -123,7 +113,7 @@ export default function App() {
               {zones.map(({ name, icon: Icon }, i) => <button key={name} className={zone === i ? 'zone selected' : 'zone'} onClick={() => setZone(i)} disabled={animating || !!outcome}><Icon size={20}/><span>{name}</span></button>)}
             </div>
             {phase === 'shoot' && <><div className="power-row"><span>СИЛА УДАРА</span><strong>{power}%</strong></div><input aria-label="Сила удара" type="range" min="10" max="100" value={power} onChange={e => setPower(Number(e.target.value))} disabled={animating || !!outcome}/><div className="range-labels"><span>ТЕХНИЧНО</span><span>МОЩНО</span></div></>}
-            {!outcome ? <button className="shoot-btn" onClick={phase === 'shoot' ? shoot : defend} disabled={animating}>{phase === 'shoot' ? <><Zap size={18} fill="currentColor"/> УДАРИТЬ</> : <><Hand size={18}/> ПРЫГНУТЬ И ОТБИТЬ</>}</button> : <div className={outcome === 'ГОЛ!' ? 'result success' : 'result'}><strong>{outcome}</strong><span>{outcome === 'ГОЛ!' ? 'Мяч в сетке!' : outcome === 'СЕЙВ!' ? 'Отличная реакция!' : 'Мяч прошёл мимо ворот.'}</span>{phase === 'defend' && <button onClick={continueMatch}><RotateCcw size={14}/> {round < 5 ? 'СЛЕДУЮЩИЙ РАУНД' : 'ЗАВЕРШИТЬ МАТЧ'}</button>}</div>}
+            {!outcome ? <button className="shoot-btn" onClick={phase === 'shoot' ? shoot : defend} disabled={animating}>{phase === 'shoot' ? <><Zap size={18} fill="currentColor"/> ПРОБИТЬ</> : <><Hand size={18}/> ПРЫГНУТЬ И ОТБИТЬ</>}</button> : <div className={outcome === 'ГОЛ!' ? 'result success' : 'result'}><strong>{outcome}</strong><span>{outcome === 'ГОЛ!' ? 'Мяч в сетке!' : outcome === 'СЕЙВ!' ? 'Отличная реакция!' : 'Мяч прошёл мимо ворот.'}</span></div>}
             {animating && <div className="action-status">УДАР! СМОТРИ ЗА МЯЧОМ…</div>}
           </> : <div className="final-result"><strong>{isWin ? 'ПОБЕДА!' : isDraw ? 'НИЧЬЯ!' : 'ПОРАЖЕНИЕ'}</strong><p>Итоговый счёт {playerGoals} : {aiGoals}</p><button className="shoot-btn" onClick={reset}><RotateCcw size={16}/> ИГРАТЬ ЕЩЁ</button></div>}
           <div className="tip"><Shield size={15}/> Сначала пробей пенальти, затем встань на ворота и попробуй отбить удар соперника.</div>
