@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import FootballScene from './FootballScene'
-import { Zap, Trophy, Shield, Target, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, Hand } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, Shield, Zap, RotateCcw, Trophy } from 'lucide-react'
 
 const zones = [
   { name: 'ЛЕВО', icon: ArrowLeft },
@@ -9,6 +9,7 @@ const zones = [
 ]
 type Phase = 'shoot' | 'defend' | 'finished'
 type Outcome = 'ГОЛ!' | 'СЕЙВ!' | 'МИМО!'
+type ShotQuality = 'weak' | 'normal' | 'strong' | null
 type LogItem = { n: number; role: string; outcome: Outcome }
 
 export default function App() {
@@ -16,13 +17,13 @@ export default function App() {
   const [zone, setZone] = useState(1)
   const [power, setPower] = useState(10)
   const powerDirection = useRef(1)
-
   const [round, setRound] = useState(1)
   const [playerGoals, setPlayerGoals] = useState(0)
   const [aiGoals, setAiGoals] = useState(0)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [keeperZone, setKeeperZone] = useState<number | null>(null)
   const [ballZone, setBallZone] = useState<number | null>(null)
+  const [shotQuality, setShotQuality] = useState<ShotQuality>(null)
   const [log, setLog] = useState<LogItem[]>([])
   const [animating, setAnimating] = useState(false)
 
@@ -42,34 +43,30 @@ export default function App() {
   function finishTurn(next: Outcome, role: string, n: number) {
     setOutcome(next)
     setLog(items => [...items, { n, role, outcome: next }])
-    window.setTimeout(() => {
-      setOutcome(null)
-      setBallZone(null)
-      setKeeperZone(null)
-      setZone(1)
-      if (role === 'ТВОЙ УДАР') {
-        setPhase('defend')
-      } else if (round < 5) {
-        setRound(v => v + 1)
-        setPhase('shoot')
-      } else {
-        setPhase('finished')
-      }
-    }, 1400)
     if (next === 'ГОЛ!') {
       if (role === 'ТВОЙ УДАР') setPlayerGoals(v => v + 1)
       else setAiGoals(v => v + 1)
     }
     setAnimating(false)
+    window.setTimeout(() => {
+      setOutcome(null)
+      setBallZone(null)
+      setKeeperZone(null)
+      setShotQuality(null)
+      setZone(1)
+      if (role === 'ТВОЙ УДАР') setPhase('defend')
+      else if (round < 5) { setRound(v => v + 1); setPhase('shoot') }
+      else setPhase('finished')
+    }, 1400)
   }
 
   function shoot() {
     if (phase !== 'shoot' || animating || outcome) return
     const keeper = Math.floor(Math.random() * 3)
-    const tooWeak = power < 34
-    const tooStrong = power > 86
+    const quality: ShotQuality = power < 34 ? 'weak' : power > 86 ? 'strong' : 'normal'
     const edgeMissChance = power < 45 ? (45 - power) / 35 * 0.12 : power > 78 ? (power - 78) / 22 * 0.72 : 0
-    const miss = tooWeak || tooStrong || Math.random() < edgeMissChance
+    const miss = quality !== 'normal' || Math.random() < edgeMissChance
+    setShotQuality(quality)
     setKeeperZone(keeper)
     setBallZone(zone)
     setAnimating(true)
@@ -80,6 +77,7 @@ export default function App() {
     if (phase !== 'defend' || animating || outcome) return
     const aiShot = Math.floor(Math.random() * 3)
     const miss = Math.random() < 0.07
+    setShotQuality(null)
     setBallZone(aiShot)
     setKeeperZone(zone)
     setAnimating(true)
@@ -89,60 +87,51 @@ export default function App() {
   function reset() {
     setPhase('shoot'); setZone(1); setPower(10); powerDirection.current = 1; setRound(1)
     setPlayerGoals(0); setAiGoals(0); setOutcome(null)
-    setKeeperZone(null); setBallZone(null); setLog([]); setAnimating(false)
+    setKeeperZone(null); setBallZone(null); setShotQuality(null); setLog([]); setAnimating(false)
   }
 
   const isWin = playerGoals > aiGoals
   const isDraw = playerGoals === aiGoals
 
   return (
-    <main className="shell">
-      <header className="topbar">
-        <a className="brand" href="#"><span className="brand-mark">P</span><span>PENALTY<span className="green">MONEY</span></span></a>
-        <div className="top-meta"><span className="live-dot" /> MATCH MODE</div>
-        <div className="profile"><span className="avatar">V</span><span>PLAYER</span></div>
+    <main className="arcade-shell">
+      <header className="arcade-top">
+        <a className="arcade-brand" href="#"><span className="brand-ball">⚽</span><span>PENALTY <b>MONEY</b></span></a>
+        <div className="round-pill">МАТЧ <strong>{round}/5</strong></div>
+        <div className="top-score"><b>{playerGoals}</b><span>:</span><b>{aiGoals}</b></div>
       </header>
 
-      <section className="hero">
-        <div className="eyebrow"><span /> THE MOMENT IS YOURS</div>
-        <h1>ONE SHOT.<br/><em>ONE</em> CHANCE.</h1>
-        <p className="sub">Пять ударов. Пять сейвов. Докажи, кто здесь чемпион.</p>
+      <section className="arcade-score">
+        <div className="team"><span className="flag">🏳️</span><small>ТЫ</small><b>{playerGoals}</b></div>
+        <div className="score-center"><span>ROUND</span><strong>{round} / 5</strong><em>{phase === 'shoot' ? 'ТВОЙ УДАР' : phase === 'defend' ? 'ЗАЩИТА ВОРОТ' : 'ФИНАЛ'}</em></div>
+        <div className="team"><span className="flag">🏆</span><small>ROOKIE AI</small><b>{aiGoals}</b></div>
       </section>
 
-      <section className="scoreboard">
-        <div><small>ТЫ</small><strong>{playerGoals}</strong></div>
-        <div className="score-mid"><span>РАУНД</span><b>{round} / 5</b><i>{phase === 'shoot' ? 'ТВОЙ УДАР' : phase === 'defend' ? 'ТЫ В ВОРОТАХ' : 'МАТЧ ОКОНЧЕН'}</i></div>
-        <div><small>СОПЕРНИК</small><strong>{aiGoals}</strong></div>
+      <section className="arcade-field">
+        <div className="field-banner"><span><i/> PENALTY ARENA</span><span>{phase === 'shoot' ? 'АТАКА' : phase === 'defend' ? 'ЗАЩИТА' : 'МАТЧ ОКОНЧЕН'}</span></div>
+        <FootballScene animating={animating} ballZone={ballZone} keeperZone={keeperZone} phase={phase} shotQuality={shotQuality} />
+        {outcome && <div className={outcome === 'ГОЛ!' ? 'outcome-pop goal-pop' : 'outcome-pop'}><strong>{outcome}</strong><span>{outcome === 'ГОЛ!' ? 'МЯЧ В СЕТКЕ!' : outcome === 'СЕЙВ!' ? 'ОТЛИЧНАЯ РЕАКЦИЯ!' : shotQuality === 'weak' ? 'НЕ ДОКАТИЛСЯ ДО ВОРОТ' : shotQuality === 'strong' ? 'ПЕРЕЛЕТЕЛ ВОРОТА' : 'УШЁЛ МИМО ВОРОТ'}</span></div>}
       </section>
 
-      <section className="game-layout">
-        <div className="stadium-card">
-          <div className="stadium-head"><span><span className="live-dot"/> PENALTY ARENA</span><span>{phase === 'shoot' ? 'АТАКА' : phase === 'defend' ? 'ЗАЩИТА' : 'ФИНАЛ'}</span></div>
-          <FootballScene animating={animating} ballZone={ballZone} keeperZone={keeperZone} phase={phase} />
-          <div className="stadium-foot"><span><i/> {phase === 'shoot' ? 'ТЫ БЬЁШЬ' : phase === 'defend' ? 'ОТРАЗИ УДАР' : 'МАТЧ ЗАВЕРШЁН'}</span><span>VS <b>ROOKIE AI</b></span></div>
+      <section className="arcade-controls">
+        <div className="control-heading">
+          <div><span className="control-kicker">{phase === 'defend' ? 'ТВОЯ ОЧЕРЕДЬ' : 'ВЫБЕРИ НАПРАВЛЕНИЕ'}</span><strong>{phase === 'defend' ? 'ЗАЩИТИ ВОРОТА!' : 'КУДА ПРОБЬЁМ?'}</strong></div>
+          <div className="control-badge">{phase === 'defend' ? <Shield size={20}/> : <Zap size={20}/>}</div>
         </div>
 
-        <aside className="control-card">
-          <div className="panel-title">{phase === 'defend' ? <Shield size={17}/> : <Target size={17}/>} {phase === 'defend' ? 'ЗАЩИТА ВОРОТ' : phase === 'finished' ? 'РЕЗУЛЬТАТ МАТЧА' : 'ПОДГОТОВЬ УДАР'}</div>
-          {phase !== 'finished' ? <>
-            <p className="hint">{phase === 'shoot' ? 'ВЫБЕРИ, КУДА НАПРАВИТЬ МЯЧ' : 'ВЫБЕРИ, КУДА ПРЫГНЕТ ВРАТАРЬ'}</p>
-            <div className="zone-grid">
-              {zones.map(({ name, icon: Icon }, i) => <button key={name} className={zone === i ? 'zone selected' : 'zone'} onClick={() => setZone(i)} disabled={animating || !!outcome}><Icon size={20}/><span>{name}</span></button>)}
-            </div>
-            {phase === 'shoot' && <><div className="power-row"><span>СИЛА УДАРА</span><strong>{power}%</strong></div><div className="power-meter" aria-label={`Сила удара ${power}%`}><div className="power-meter-track"><div className="power-meter-fill" style={{ width: `${power}%` }}/><div className="power-optimal" /></div></div><div className="range-labels"><span>СЛАБО — НЕ ДОКАТИТСЯ</span><span>СИЛЬНО — МИМО</span></div><div className="power-hint">Нажми «ПРОБИТЬ», когда шкала в зелёной зоне</div></>}
-            {!outcome ? <button className="shoot-btn" onClick={phase === 'shoot' ? shoot : defend} disabled={animating}>{phase === 'shoot' ? <><Zap size={18} fill="currentColor"/> ПРОБИТЬ</> : <><Hand size={18}/> ПРЫГНУТЬ И ОТБИТЬ</>}</button> : <div className={outcome === 'ГОЛ!' ? 'result success' : 'result'}><strong>{outcome}</strong><span>{outcome === 'ГОЛ!' ? 'Мяч в сетке!' : outcome === 'СЕЙВ!' ? 'Отличная реакция!' : power < 34 ? 'Слишком слабый удар — мяч не докатился до ворот.' : power > 86 ? 'Слишком сильный удар — мяч перелетел ворота.' : 'Мяч прошёл мимо ворот.'}</span></div>}
-            {animating && <div className="action-status">УДАР! СМОТРИ ЗА МЯЧОМ…</div>}
-          </> : <div className="final-result"><strong>{isWin ? 'ПОБЕДА!' : isDraw ? 'НИЧЬЯ!' : 'ПОРАЖЕНИЕ'}</strong><p>Итоговый счёт {playerGoals} : {aiGoals}</p><button className="shoot-btn" onClick={reset}><RotateCcw size={16}/> ИГРАТЬ ЕЩЁ</button></div>}
-          <div className="tip"><Shield size={15}/> Сначала пробей пенальти, затем встань на ворота и попробуй отбить удар соперника.</div>
-        </aside>
+        {phase !== 'finished' ? <>
+          <div className="direction-grid">
+            {zones.map(({ name, icon: Icon }, i) => <button key={name} className={zone === i ? 'direction-btn active' : 'direction-btn'} onClick={() => setZone(i)} disabled={animating || !!outcome}><Icon size={22}/><span>{name}</span></button>)}
+          </div>
+          {phase === 'shoot' && <div className="power-block">
+            <div className="power-caption"><span>СИЛА УДАРА</span><b>{power}%</b></div>
+            <div className="arcade-meter"><div className="meter-zones"/><div className="meter-cursor" style={{left: `${power}%`}}/></div>
+            <div className="meter-legend"><span>СЛАБО</span><b>ИДЕАЛЬНО</b><span>СИЛЬНО</span></div>
+          </div>}
+          {!outcome ? <button className="arcade-action" onClick={phase === 'shoot' ? shoot : defend} disabled={animating}>{phase === 'shoot' ? <><Zap size={20} fill="currentColor"/> ПРОБИТЬ</> : <><Shield size={20}/> ПРЫГНУТЬ И ОТБИТЬ</>}</button> : <div className="result-message"><b>{outcome}</b><span>{outcome === 'ГОЛ!' ? 'Красиво исполнено!' : outcome === 'СЕЙВ!' ? 'Ты прочитал удар!' : 'Попробуй ещё раз!'}</span></div>}
+        </> : <div className="final-screen"><Trophy size={38}/><strong>{isWin ? 'ПОБЕДА!' : isDraw ? 'НИЧЬЯ!' : 'ПОРАЖЕНИЕ'}</strong><span>ИТОГОВЫЙ СЧЁТ {playerGoals} : {aiGoals}</span><button className="arcade-action" onClick={reset}><RotateCcw size={18}/> ИГРАТЬ ЕЩЁ</button></div>}
       </section>
-
-      <section className="stats">
-        <div><span><Trophy size={16}/> ТВОИ ГОЛЫ</span><strong>{playerGoals}<small> / 5</small></strong></div>
-        <div><span><Shield size={16}/> ТВОИ СЕЙВЫ</span><strong>{log.filter(x => x.role === 'УДАР СОПЕРНИКА' && x.outcome === 'СЕЙВ!').length}<small> / 5</small></strong></div>
-        <div><span><Target size={16}/> УДАРЫ</span><strong>{log.filter(x => x.role === 'ТВОЙ УДАР').length}<small> / 5</small></strong></div>
-      </section>
-      <footer>© 2026 PENALTY MONEY <span>BUILT FOR THE LOVE OF THE GAME</span></footer>
+      <footer className="arcade-footer"><span>© PENALTY MONEY</span><span>PLAY FAIR · SHOOT HARD</span></footer>
     </main>
   )
 }
