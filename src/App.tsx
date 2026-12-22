@@ -68,26 +68,24 @@ export default function App() {
     const quality: ShotQuality = power < 34 ? 'weak' : power > 86 ? 'strong' : 'normal'
     const edgeMissChance = power < 45 ? (45 - power) / 35 * 0.12 : power > 78 ? (power - 78) / 22 * 0.72 : 0
     const miss = quality !== 'normal' || Math.random() < edgeMissChance
-    const result: Outcome = miss ? 'МИМО!' : keeper === zone ? 'СЕЙВ!' : 'ГОЛ!'
-    setPlannedOutcome(result)
+    setPlannedOutcome(miss ? 'МИМО!' : null)
     setShotQuality(quality)
     setKeeperZone(keeper)
     setBallZone(zone)
     setAnimating(true)
-    window.setTimeout(() => finishTurn(result, 'ТВОЙ УДАР', round), 1600)
+    
   }
 
   function defend() {
     if (phase !== 'defend' || animating || outcome) return
     const aiShot = Math.floor(Math.random() * 3)
     const miss = Math.random() < 0.07
-    const result: Outcome = miss ? 'МИМО!' : aiShot === zone ? 'СЕЙВ!' : 'ГОЛ!'
-    setPlannedOutcome(result)
+    setPlannedOutcome(miss ? 'МИМО!' : null)
     setShotQuality(null)
     setBallZone(aiShot)
     setKeeperZone(zone)
     setAnimating(true)
-    window.setTimeout(() => finishTurn(result, 'УДАР СОПЕРНИКА', round), 1600)
+    
   }
 
   function reset() {
@@ -115,7 +113,7 @@ export default function App() {
 
       <section className="arcade-field">
         <div className="field-banner"><span><i/> PENALTY ARENA</span><span>{phase === 'shoot' ? 'АТАКА' : phase === 'defend' ? 'ЗАЩИТА' : 'МАТЧ ОКОНЧЕН'}</span></div>
-        <FootballScene animating={animating} ballZone={ballZone} keeperZone={keeperZone} phase={phase} shotQuality={shotQuality} plannedOutcome={plannedOutcome} />
+        <FootballScene animating={animating} ballZone={ballZone} keeperZone={keeperZone} phase={phase} shotQuality={shotQuality} plannedOutcome={plannedOutcome} onResolved={(result) => finishTurn(result, phase === 'shoot' ? 'ТВОЙ УДАР' : 'УДАР СОПЕРНИКА', round)} />
         {outcome && <div className={outcome === 'ГОЛ!' ? 'outcome-pop goal-pop' : 'outcome-pop'}><strong>{outcome}</strong><span>{outcome === 'ГОЛ!' ? 'МЯЧ В СЕТКЕ!' : outcome === 'СЕЙВ!' ? 'ОТЛИЧНАЯ РЕАКЦИЯ!' : shotQuality === 'weak' ? 'НЕ ДОКАТИЛСЯ ДО ВОРОТ' : shotQuality === 'strong' ? 'ПЕРЕЛЕТЕЛ ВОРОТА' : 'УШЁЛ МИМО ВОРОТ'}</span></div>}
       </section>
 
