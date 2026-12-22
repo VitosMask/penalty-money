@@ -13,3 +13,5 @@ button{font:inherit}.shell{max-width:1180px;margin:auto;padding:0 28px}.topbar{h
 .football-scene canvas{display:block;width:100%;height:100%;outline:0}
 .scene-tag{position:absolute;top:12px;left:14px;padding:7px 10px;border:1px solid #a5f34d55;border-radius:4px;background:#07110dcc;color:#b8f57a;font-size:8px;letter-spacing:1.6px;pointer-events:none}
 @media(max-width:760px){.football-scene{height:320px}}
+
+.power-meter{margin:13px 0 7px}.power-meter-track{height:13px;position:relative;overflow:hidden;border-radius:20px;background:linear-gradient(90deg,#d94b43 0%,#d9a83e 34%,#a5f34d 48%,#a5f34d 78%,#d9a83e 88%,#d94b43 100%);box-shadow:inset 0 1px 3px #0008}.power-meter-fill{height:100%;background:#ffffff18;border-right:3px solid #fff;box-shadow:0 0 7px #fff;transition:width .025s linear}.power-optimal{position:absolute;left:45%;width:33%;top:0;bottom:0;border-left:1px solid #eaffd0aa;border-right:1px solid #eaffd0aa;pointer-events:none}.power-hint{margin-top:7px;color:#a5f34d;font-size:9px;letter-spacing:.3px}
