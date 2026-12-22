@@ -156,7 +156,7 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase, 
     const ballStart=ball.position.clone(),keeperStart=keeper.position.clone()
     sceneRef.current={ball,keeper,ballStart,keeperStart,kickLeg,net:netGeometry,netBase}
 
-    const resize=()=>{if(!root.isConnected)return;camera.aspect=root.clientWidth/root.clientHeight;camera.updateProjectionMatrix();renderer.setSize(root.clientWidth,root.clientHeight)}
+    const resize=()=>{if(!root.isConnected)return;const aspect=root.clientWidth/root.clientHeight;camera.left=-17*aspect/1.7;camera.right=17*aspect/1.7;camera.updateProjectionMatrix();renderer.setSize(root.clientWidth,root.clientHeight)}
     const observer=new ResizeObserver(resize);observer.observe(root)
     let raf=0
     const render=()=>{raf=requestAnimationFrame(render);renderer.render(scene,camera)}
