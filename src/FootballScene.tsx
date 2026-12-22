@@ -42,7 +42,7 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase }
       stripe.rotation.x=-Math.PI/2; stripe.position.set(0,-.025,-20+i*4.8); scene.add(stripe)
     }
     const lineMat = new THREE.MeshBasicMaterial({color:'#e9f3df'})
-    function line(points: THREE.Vector3[], material=lineMat) {
+    function line(points: THREE.Vector3[], material: THREE.Material=lineMat) {
       const geo = new THREE.BufferGeometry().setFromPoints(points)
       const mesh = new THREE.Line(geo, material); scene.add(mesh); return mesh
     }
