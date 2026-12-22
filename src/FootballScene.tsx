@@ -30,7 +30,7 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase }
     ;[[-10,9,-7],[10,9,-7],[-8,8,5],[8,8,5]].forEach(([x,y,z]) => {
       const lamp = new THREE.PointLight('#d9edff', 90, 24, 2)
       lamp.position.set(x,y,z); scene.add(lamp)
-      const glow = new THREE.Mesh(new THREE.SphereGeometry(.18,6,5), new THREE.MeshBasicMaterial({color:'#e9f5ff'}))
+      const glow = new THREE.Mesh(new THREE.SphereGeometry(.18,8,6), new THREE.MeshBasicMaterial({color:'#e9f5ff'}))
       glow.position.set(x,y,z); scene.add(glow)
     })
 
@@ -41,72 +41,109 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase }
       const stripe = new THREE.Mesh(new THREE.PlaneGeometry(34, 2.6), mat(i%2 ? '#286d3a' : '#2d7941'))
       stripe.rotation.x=-Math.PI/2; stripe.position.set(0,-.025,-20+i*4.8); scene.add(stripe)
     }
-    const lineMat = new THREE.MeshBasicMaterial({color:'#e9f3df'})
-    function line(points: THREE.Vector3[], material: THREE.Material=lineMat) {
-      const geo = new THREE.BufferGeometry().setFromPoints(points)
-      const mesh = new THREE.Line(geo, material); scene.add(mesh); return mesh
+    const lineMat=new THREE.MeshBasicMaterial({color:'#e9f3df'})
+    function line(points:THREE.Vector3[], material:THREE.Material=lineMat){
+      const geo=new THREE.BufferGeometry().setFromPoints(points)
+      const mesh=new THREE.Line(geo,material);scene.add(mesh);return mesh
     }
     line([new THREE.Vector3(-5.3,.015,5),new THREE.Vector3(5.3,.015,5)])
     line([new THREE.Vector3(-5.3,.015,5),new THREE.Vector3(-5.3,.015,-5.7),new THREE.Vector3(5.3,.015,-5.7),new THREE.Vector3(5.3,.015,5)])
     const arc=[]
     for(let i=0;i<=40;i++){const a=Math.PI*i/40;arc.push(new THREE.Vector3(Math.cos(a)*2.1,.02,1.1+Math.sin(a)*2.1))}
     line(arc)
-    const spot=new THREE.Mesh(new THREE.CircleGeometry(.11,12),lineMat); spot.rotation.x=-Math.PI/2; spot.position.set(0,.025,4.2); scene.add(spot)
+    const spot=new THREE.Mesh(new THREE.CircleGeometry(.11,12),lineMat);spot.rotation.x=-Math.PI/2;spot.position.set(0,.025,4.2);scene.add(spot)
 
-    // Low-poly stands and a simplified crowd silhouette.
     for(let row=0;row<5;row++){
       const stand=new THREE.Mesh(new THREE.BoxGeometry(28,1.05,1.2),mat(row%2?'#172b3b':'#20394a'))
-      stand.position.set(0,1.15+row*.72,-12.1-row*.82); scene.add(stand)
+      stand.position.set(0,1.15+row*.72,-12.1-row*.82);scene.add(stand)
       for(let j=0;j<54;j++){
         const x=-13.2+j*.5+(row%2)*.2
         const person=new THREE.Mesh(new THREE.ConeGeometry(.16,.42,5),mat(['#d85c42','#e2b65b','#5b83a6','#b9c5c6','#6e9a62'][(j+row*3)%5]))
-        person.position.set(x,1.9+row*.72,-12.1-row*.82); scene.add(person)
+        person.position.set(x,1.9+row*.72,-12.1-row*.82);scene.add(person)
       }
     }
 
-    // Goal frame and visible net volume.
-    const postMat=mat('#f3f5ef',.55)
+    // Full-size goal frame with a deep, visibly woven net.
+    const postMat=mat('#f4f6f1',.42)
     const bar=(w:number,h:number,d:number,x:number,y:number,z:number,material:THREE.Material)=>{
-      const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m
+      const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m
     }
-    bar(.16,3.05,.16,-4.1,1.52,-5.9,postMat); bar(.16,3.05,.16,4.1,1.52,-5.9,postMat); bar(8.35,.16,.16,0,3.02,-5.9,postMat)
-    const netMat=new THREE.LineBasicMaterial({color:'#d9e8dc',transparent:true,opacity:.5})
+    bar(.17,3.12,.17,-4.1,1.56,-5.9,postMat)
+    bar(.17,3.12,.17,4.1,1.56,-5.9,postMat)
+    bar(8.35,.17,.17,0,3.12,-5.9,postMat)
+    bar(.12,2.9,.12,-4.02,1.48,-7.72,postMat)
+    bar(.12,2.9,.12,4.02,1.48,-7.72,postMat)
+    bar(8.1,.12,.12,0,2.92,-7.72,postMat)
+    const netMat=new THREE.LineBasicMaterial({color:'#e0eee4',transparent:true,opacity:.68})
     const netPositions:number[]=[]
-    for(let x=-4;x<=4.001;x+=.4){netPositions.push(x,.08,-5.88,x,2.95,-5.88,x,2.95,-7.7)}
-    for(let y=.12;y<=2.961;y+=.38)netPositions.push(-4.05,y,-5.88,4.05,y,-5.88)
-    for(let z=-5.9;z>=-7.701;z-=.35){netPositions.push(-4.05,.08,z,-4.05,2.95,z,4.05,.08,z,4.05,2.95,z)}
+    // Back wall: tight square mesh, connected to the goal frame.
+    for(let x=-4.05;x<=4.051;x+=.22)netPositions.push(x,.08,-7.72,x,2.94,-7.72)
+    for(let y=.08;y<=2.941;y+=.22)netPositions.push(-4.05,y,-7.72,4.05,y,-7.72)
+    // Roof and two side walls create real depth.
+    for(let x=-4.05;x<=4.051;x+=.22)netPositions.push(x,2.94,-5.9,x,2.94,-7.72)
+    for(let z=-7.72;z<=-5.899;z+=.22)netPositions.push(-4.05,.08,z,-4.05,2.94,z,4.05,.08,z,4.05,2.94,z)
+    for(let y=.08;y<=2.941;y+=.22)netPositions.push(-4.05,y,-5.9,-4.05,y,-7.72,4.05,y,-5.9,4.05,y,-7.72)
     const netGeometry=new THREE.BufferGeometry()
     netGeometry.setAttribute('position',new THREE.Float32BufferAttribute(netPositions,3))
-    const netLines=new THREE.LineSegments(netGeometry,netMat);scene.add(netLines)
+    scene.add(new THREE.LineSegments(netGeometry,netMat))
     const netBase=new Float32Array(netPositions)
 
-    const skin=mat('#d7a47d'), white=mat('#eef1e8'), green=mat('#9ce64a'), orange=mat('#ed762b'), dark=mat('#18242a'), glove=mat('#f1f0dc')
-    function person(x:number,z:number,kit:THREE.Material,goalie=false){
-      const g=new THREE.Group();g.position.set(x,0,z);scene.add(g)
-      const torso=new THREE.Mesh(new THREE.CylinderGeometry(.34,.43,.95,6),kit);torso.position.y=1.28;torso.castShadow=true;g.add(torso)
-      const head=new THREE.Mesh(new THREE.IcosahedronGeometry(.27,0),skin);head.position.y=2.02;g.add(head)
-      const shorts=new THREE.Mesh(new THREE.CylinderGeometry(.38,.34,.35,6),goalie?kit:dark);shorts.position.y=.64;g.add(shorts)
-      for(const side of [-1,1]){
-        const leg=new THREE.Mesh(new THREE.CylinderGeometry(.12,.1,.7,5),dark);leg.position.set(side*.2,.25,0);leg.rotation.z=side*-.08;g.add(leg)
-        const arm=new THREE.Mesh(new THREE.CylinderGeometry(.11,.13,.72,5),kit);arm.position.set(side*.43,1.35,0);arm.rotation.z=side*.65;g.add(arm)
-        if(goalie){const hand=new THREE.Mesh(new THREE.BoxGeometry(.23,.18,.22),glove);hand.position.set(side*.67,1.02,0);g.add(hand)}
+    const skin=mat('#d7a47d'), hair=mat('#33251f'), white=mat('#f3f5ef'), green=mat('#8bdc43'), orange=mat('#ed762b'), dark=mat('#17242b'), sock=mat('#e9eee8'), glove=mat('#f4f0d7')
+    const addMesh=(g:THREE.Group,geo:THREE.BufferGeometry,material:THREE.Material,x:number,y:number,z:number,rz=0)=>{
+      const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;g.add(m);return m
+    }
+    function numberTexture(value:string,color:string){
+      const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128
+      const ctx=canvas.getContext('2d')!
+      ctx.clearRect(0,0,128,128);ctx.font='900 100px Arial';ctx.textAlign='center';ctx.textBaseline='middle'
+      ctx.lineWidth=7;ctx.strokeStyle='#26342b';ctx.strokeText(value,64,67);ctx.fillStyle=color;ctx.fillText(value,64,67)
+      const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace
+      return new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide,depthWrite:false})
+    }
+    function createPlayer(kit:THREE.Material,shorts:THREE.Material,num:string,goalie=false){
+      const g=new THREE.Group()
+      // Neck, head and hair silhouette.
+      addMesh(g,new THREE.CylinderGeometry(.105,.12,.2,8),skin,0,1.86,0)
+      addMesh(g,new THREE.SphereGeometry(.285,10,8),skin,0,2.12,0)
+      addMesh(g,new THREE.SphereGeometry(.292,9,6,0,Math.PI*2,0,Math.PI*.48),hair,0,2.19,-.015)
+      // Jersey, shoulder panels and hem.
+      addMesh(g,new THREE.CylinderGeometry(.37,.43,.92,8),kit,0,1.35,0)
+      addMesh(g,new THREE.BoxGeometry(.78,.12,.39),goalie?glove:green,0,1.05,0)
+      for(const s of [-1,1]){
+        addMesh(g,new THREE.CylinderGeometry(.13,.15,.68,7),kit,s*.43,1.39,0,s*.58)
+        addMesh(g,new THREE.CylinderGeometry(.105,.12,.19,7),skin,s*.64,1.03,0,s*.58)
+      }
+      addMesh(g,new THREE.CylinderGeometry(.39,.35,.34,8),shorts,0,.72,0)
+      for(const s of [-1,1]){
+        addMesh(g,new THREE.CylinderGeometry(.13,.115,.62,7),sock,s*.19,.28,0,s*.035)
+        addMesh(g,new THREE.BoxGeometry(.24,.14,.42),dark,s*.19,-.04,.12)
+        addMesh(g,new THREE.BoxGeometry(.07,.55,.405),goalie?glove:green,s*.29,1.38,.205)
+      }
+      // Large shirt numbers on the front and back.
+      const numberMat=numberTexture(num,goalie?'#ffffff':'#8bdc43')
+      const front=addMesh(g,new THREE.PlaneGeometry(.35,.43),numberMat,0,1.39,.222)
+      front.rotation.y=0
+      const back=addMesh(g,new THREE.PlaneGeometry(.35,.43),numberMat,0,1.39,-.222)
+      back.rotation.y=Math.PI
+      if(goalie){
+        for(const s of [-1,1]){
+          addMesh(g,new THREE.BoxGeometry(.3,.22,.13),glove,s*.76,.98,.02,s*.12)
+          addMesh(g,new THREE.BoxGeometry(.24,.07,.14),green,s*.76,.86,.02,s*.12)
+        }
+        addMesh(g,new THREE.BoxGeometry(.7,.1,.42),green,0,1.84,.01)
       }
       return g
     }
-    const keeper=person(0,-5.25,orange,true)
-    keeper.scale.set(.9,.9,.9)
-    const shooter=person(-2.25,6.1,white,false)
-    shooter.rotation.y=-.12
+    const keeper=createPlayer(orange,orange,'1',true)
+    keeper.position.set(0,0,-5.25);keeper.scale.set(.92,.92,.92);scene.add(keeper)
+    const shooter=createPlayer(white,dark,'10',false)
+    shooter.position.set(-2.25,0,6.1);shooter.rotation.y=-.12;scene.add(shooter)
     const kickLeg=new THREE.Group()
-    kickLeg.position.set(.2,.62,.03)
-    shooter.add(kickLeg)
-    const thigh=new THREE.Mesh(new THREE.CylinderGeometry(.13,.12,.43,5),dark)
-    thigh.position.y=-.2;kickLeg.add(thigh)
-    const shin=new THREE.Mesh(new THREE.CylinderGeometry(.105,.09,.42,5),dark)
-    shin.position.set(.02,-.58,.08);shin.rotation.x=-.12;kickLeg.add(shin)
-    const boot=new THREE.Mesh(new THREE.BoxGeometry(.2,.13,.36),green)
-    boot.position.set(.02,-.82,.22);kickLeg.add(boot)
-    const greenBand=new THREE.Mesh(new THREE.BoxGeometry(.72,.12,.38),green);greenBand.position.set(-2.25,1.35,6.1);scene.add(greenBand)
+    kickLeg.position.set(.2,.62,.03);shooter.add(kickLeg)
+    addMesh(kickLeg,new THREE.CylinderGeometry(.14,.12,.43,7),dark,0,-.2,0)
+    const shin=addMesh(kickLeg,new THREE.CylinderGeometry(.11,.095,.42,7),sock,.02,-.58,.08)
+    shin.rotation.x=-.12
+    addMesh(kickLeg,new THREE.BoxGeometry(.22,.14,.38),green,.02,-.82,.22)
 
     const ball=new THREE.Group()
     const sphere=new THREE.Mesh(new THREE.IcosahedronGeometry(.32,1),mat('#f5f5ee',.55));ball.add(sphere)
@@ -117,7 +154,7 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase }
       patch.position.set(Math.cos(a)*.23,Math.sin(a)*.23,.245);ball.add(patch)
     }
     ball.position.set(0,.34,4.2);scene.add(ball)
-    const ballStart=ball.position.clone(), keeperStart=keeper.position.clone()
+    const ballStart=ball.position.clone(),keeperStart=keeper.position.clone()
     sceneRef.current={ball,keeper,ballStart,keeperStart,kickLeg,net:netGeometry,netBase}
 
     const resize=()=>{if(!root.isConnected)return;camera.aspect=root.clientWidth/root.clientHeight;camera.updateProjectionMatrix();renderer.setSize(root.clientWidth,root.clientHeight)}
@@ -126,7 +163,7 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase }
     const render=()=>{raf=requestAnimationFrame(render);renderer.render(scene,camera)}
     render()
     return()=>{cancelAnimationFrame(raf);observer.disconnect();renderer.dispose();root.removeChild(renderer.domElement);scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();const m=o.material;if(Array.isArray(m))m.forEach(x=>x.dispose());else m.dispose()}})}
-  }, [])
+  },[])
 
   useEffect(()=>{
     const state=sceneRef.current
@@ -136,16 +173,14 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase }
     state.kickLeg.rotation.set(0,0,0)
     state.net.attributes.position.array.set(state.netBase)
     state.net.attributes.position.needsUpdate=true
-    if(!animating || ballZone===null || keeperZone===null)return
+    if(!animating||ballZone===null||keeperZone===null)return
     const targetX=(ballZone-1)*2.55
     const keeperX=(keeperZone-1)*2.15
-    const start=performance.now()
-    const duration=1550
+    const start=performance.now(),duration=1550
     let raf=0
     const step=(now:number)=>{
       const t=Math.min(1,(now-start)/duration)
-      // Short backswing, then a sharp forward swing at ball contact.
-      const kick=t<.13 ? -Math.sin(t/.13*Math.PI)*.5 : t<.34 ? Math.sin((t-.13)/.21*Math.PI)*1.12-.5 : .62*Math.exp(-(t-.34)*5)
+      const kick=t<.13?-Math.sin(t/.13*Math.PI)*.5:t<.34?Math.sin((t-.13)/.21*Math.PI)*1.12-.5:.62*Math.exp(-(t-.34)*5)
       state.kickLeg.rotation.x=kick
       const flight=Math.max(0,Math.min(1,(t-.22)/.68))
       const eased=flight*flight*(3-2*flight)
@@ -154,15 +189,14 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase }
       const dive=Math.max(0,Math.min(1,(t-.24)/.48))
       state.keeper.position.set(keeperX*dive,Math.sin(dive*Math.PI)*.65,-5.25)
       state.keeper.rotation.z=(keeperZone===0?1:keeperZone===2?-1:0)*dive*.65
-      // The ball pushes the goal net backwards after crossing the goal line.
+      // The net bows backwards at the impact point and springs back.
       const impact=Math.max(0,Math.min(1,(t-.82)/.18))
       const positions=state.net.attributes.position.array as Float32Array
       for(let i=0;i<positions.length;i+=3){
         const x=state.netBase[i],y=state.netBase[i+1],z=state.netBase[i+2]
         const dx=x-targetX,dy=y-1.35
         const influence=Math.exp(-(dx*dx/2.1+dy*dy/1.5))
-        positions[i]=x
-        positions[i+1]=y
+        positions[i]=x;positions[i+1]=y
         positions[i+2]=z-impact*.72*influence
       }
       state.net.attributes.position.needsUpdate=true
