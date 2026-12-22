@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import FootballScene from './FootballScene'
 import { Zap, Trophy, Shield, Target, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, Hand } from 'lucide-react'
 
 const zones = [
@@ -110,18 +111,7 @@ export default function App() {
       <section className="game-layout">
         <div className="stadium-card">
           <div className="stadium-head"><span><span className="live-dot"/> PENALTY ARENA</span><span>{phase === 'shoot' ? 'АТАКА' : phase === 'defend' ? 'ЗАЩИТА' : 'ФИНАЛ'}</span></div>
-          <div className={`pitch ${animating ? 'in-action' : ''} ${phase === 'defend' ? 'defending' : ''}`}>
-            <div className="crowd crowd-top">●　●　●　●　●　●　●　●　●　●　●　●　●</div>
-            <div className="goal">
-              <div className="net" />
-              <div className={`goalkeeper ${animating && keeperZone !== null ? ['dive-left','dive-center','dive-right'][keeperZone] : ''}`}><span className="keeper-head"/><span className="keeper-body"/></div>
-              <div className="goal-label">PENALTY GOAL</div>
-            </div>
-            <div className="penalty-spot"/>
-            <div className={`ball ${animating && ballZone !== null ? ['fly-left','fly-center','fly-right'][ballZone] : ''}`}>⚽</div>
-            <div className="pitch-lines"/>
-            <div className="pitch-caption">PENALTY KICK • 11 METERS</div>
-          </div>
+          <FootballScene animating={animating} ballZone={ballZone} keeperZone={keeperZone} phase={phase} />
           <div className="stadium-foot"><span><i/> {phase === 'shoot' ? 'ТЫ БЬЁШЬ' : phase === 'defend' ? 'ОТРАЗИ УДАР' : 'МАТЧ ЗАВЕРШЁН'}</span><span>VS <b>ROOKIE AI</b></span></div>
         </div>
 
