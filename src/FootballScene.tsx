@@ -37,12 +37,12 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase, 
 
   return (
     <div className="football-scene" aria-label="Аркадная футбольная сцена 2D">
-      <img className="scene-arena" src="/penalty-money/arena.svg" alt="" draggable="false" />
-      <img className="scene-keeper" src="/penalty-money/keeper.svg" alt="Вратарь" draggable="false"
+      <img className="scene-arena" src="/penalty-money/penalty_stadium_pitch.png" alt="" draggable="false" />
+      <img className="scene-keeper" src="/penalty-money/player_goalkeeper.png" alt="Вратарь" draggable="false"
         style={{ left: `${keeperX}%`, transform: `translateX(-50%) rotate(${progress > .15 ? (keeper - 1) * -13 : 0}deg)` }} />
-      <img className="scene-shooter" src="/penalty-money/shooter.svg" alt="Бьющий игрок номер 10" draggable="false"
+      <img className="scene-shooter" src="/penalty-money/player_shooter10.png" alt="Бьющий игрок номер 10" draggable="false"
         style={{ transform: `translateX(-50%) rotate(${animating && progress < .35 ? -9 * Math.sin(progress / .35 * Math.PI) : 0}deg)` }} />
-      <img className="scene-ball" src="/penalty-money/ball.svg" alt="Футбольный мяч" draggable="false"
+      <img className="scene-ball" src="/penalty-money/soccer_ball.png" alt="Футбольный мяч" draggable="false"
         style={{ left: `${animating ? ballX : 50}%`, top: `${animating ? ballY : 76}%`, transform: `translate(-50%,-50%) rotate(${progress * 900}deg) scale(${1 - eased * .28})`, opacity: animating && weak && progress > .88 ? .45 : 1 }} />
       <div className="scene-shadow" />
     </div>
