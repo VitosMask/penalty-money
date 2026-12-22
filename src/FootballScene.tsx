@@ -11,11 +11,10 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase, 
     if (!host.current) return
     const root = host.current
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color('#08131a')
-    scene.fog = new THREE.Fog('#08131a', 18, 48)
-    const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 100)
-    camera.position.set(0, 7.4, 15.8)
-    camera.lookAt(0, 1.5, -4.5)
+    scene.background = new THREE.Color('#0879c5')
+    const camera = new THREE.OrthographicCamera(-10, 10, 17, -17, 0.1, 100)
+    camera.position.set(0, 17, 16)
+    camera.lookAt(0, 0, -4.5)
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7))
     renderer.shadowMap.enabled = true
@@ -35,10 +34,10 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase, 
     })
 
     const mat = (color: string, roughness=1) => new THREE.MeshStandardMaterial({ color, roughness, flatShading: true })
-    const turf = new THREE.Mesh(new THREE.PlaneGeometry(34, 42), mat('#26713b'))
+    const turf = new THREE.Mesh(new THREE.PlaneGeometry(34, 42), mat('#39b91f'))
     turf.rotation.x = -Math.PI/2; turf.position.set(0,-.04,-3); turf.receiveShadow=true; scene.add(turf)
     for (let i=0;i<8;i++) {
-      const stripe = new THREE.Mesh(new THREE.PlaneGeometry(34, 2.6), mat(i%2 ? '#286d3a' : '#2d7941'))
+      const stripe = new THREE.Mesh(new THREE.PlaneGeometry(34, 2.6), mat(i%2 ? '#43c522' : '#36b51d'))
       stripe.rotation.x=-Math.PI/2; stripe.position.set(0,-.025,-20+i*4.8); scene.add(stripe)
     }
     const lineMat=new THREE.MeshBasicMaterial({color:'#e9f3df'})
@@ -54,11 +53,11 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase, 
     const spot=new THREE.Mesh(new THREE.CircleGeometry(.11,12),lineMat);spot.rotation.x=-Math.PI/2;spot.position.set(0,.025,4.2);scene.add(spot)
 
     for(let row=0;row<5;row++){
-      const stand=new THREE.Mesh(new THREE.BoxGeometry(28,1.05,1.2),mat(row%2?'#172b3b':'#20394a'))
+      const stand=new THREE.Mesh(new THREE.BoxGeometry(28,1.05,1.2),mat(row%2?'#0879bd':'#075d9d'))
       stand.position.set(0,1.15+row*.72,-12.1-row*.82);scene.add(stand)
       for(let j=0;j<54;j++){
         const x=-13.2+j*.5+(row%2)*.2
-        const person=new THREE.Mesh(new THREE.ConeGeometry(.16,.42,5),mat(['#d85c42','#e2b65b','#5b83a6','#b9c5c6','#6e9a62'][(j+row*3)%5]))
+        const person=new THREE.Mesh(new THREE.SphereGeometry(.13,5,4),mat(['#e77b43','#f2c65d','#f0f0e8','#e95d51','#62a8e8'][(j+row*3)%5]))
         person.position.set(x,1.9+row*.72,-12.1-row*.82);scene.add(person)
       }
     }
@@ -135,9 +134,9 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase, 
       return g
     }
     const keeper=createPlayer(orange,orange,'1',true)
-    keeper.position.set(0,0,-5.25);keeper.scale.set(.92,.92,.92);scene.add(keeper)
+    keeper.position.set(0,0,-5.25);keeper.scale.set(.72,.72,.72);scene.add(keeper)
     const shooter=createPlayer(white,dark,'10',false)
-    shooter.position.set(-2.25,0,6.1);shooter.rotation.y=-.12;scene.add(shooter)
+    shooter.position.set(-.65,0,6.1);shooter.scale.set(.76,.76,.76);shooter.rotation.y=-.12;scene.add(shooter)
     const kickLeg=new THREE.Group()
     kickLeg.position.set(.2,.62,.03);shooter.add(kickLeg)
     addMesh(kickLeg,new THREE.CylinderGeometry(.14,.12,.43,7),dark,0,-.2,0)
@@ -146,7 +145,7 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase, 
     addMesh(kickLeg,new THREE.BoxGeometry(.22,.14,.38),green,.02,-.82,.22)
 
     const ball=new THREE.Group()
-    const sphere=new THREE.Mesh(new THREE.IcosahedronGeometry(.32,1),mat('#f5f5ee',.55));ball.add(sphere)
+    const sphere=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat('#f5f5ee',.55));ball.add(sphere)
     const patchMat=mat('#172127',.7)
     for(let i=0;i<5;i++){
       const a=i*Math.PI*2/5
@@ -208,5 +207,5 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase, 
     return()=>cancelAnimationFrame(raf)
   },[animating,ballZone,keeperZone,phase])
 
-  return <div className="football-scene" ref={host} aria-label="Объёмная футбольная сцена с воротами, вратарём и бьющим"><div className="scene-tag">NIGHT MATCH · 3D ARENA</div></div>
+  return <div className="football-scene" ref={host} aria-label="Футбольное поле в мультяшном стиле 2.5D с воротами, вратарём и бьющим"><div className="scene-tag">PENALTY ARENA</div></div>
 }
