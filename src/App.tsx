@@ -17,6 +17,15 @@ export default function App() {
   const [power, setPower] = useState(10)
   const powerDirection = useRef(1)
 
+  const [round, setRound] = useState(1)
+  const [playerGoals, setPlayerGoals] = useState(0)
+  const [aiGoals, setAiGoals] = useState(0)
+  const [outcome, setOutcome] = useState<Outcome | null>(null)
+  const [keeperZone, setKeeperZone] = useState<number | null>(null)
+  const [ballZone, setBallZone] = useState<number | null>(null)
+  const [log, setLog] = useState<LogItem[]>([])
+  const [animating, setAnimating] = useState(false)
+
   useEffect(() => {
     if (phase !== 'shoot' || animating || outcome) return
     const timer = window.setInterval(() => {
@@ -29,14 +38,6 @@ export default function App() {
     }, 28)
     return () => window.clearInterval(timer)
   }, [phase, animating, outcome])
-  const [round, setRound] = useState(1)
-  const [playerGoals, setPlayerGoals] = useState(0)
-  const [aiGoals, setAiGoals] = useState(0)
-  const [outcome, setOutcome] = useState<Outcome | null>(null)
-  const [keeperZone, setKeeperZone] = useState<number | null>(null)
-  const [ballZone, setBallZone] = useState<number | null>(null)
-  const [log, setLog] = useState<LogItem[]>([])
-  const [animating, setAnimating] = useState(false)
 
   function finishTurn(next: Outcome, role: string, n: number) {
     setOutcome(next)
