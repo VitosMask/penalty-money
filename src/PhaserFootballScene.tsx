@@ -23,6 +23,8 @@ class PenaltyScene extends Phaser.Scene {
   private runUp?: Phaser.Tweens.Tween
   private currentProps?: Props
   private reported = false
+  private keeperBaseScaleX = 1
+  private keeperBaseScaleY = 1
 
   constructor() { super('PenaltyScene') }
 
@@ -49,7 +51,11 @@ class PenaltyScene extends Phaser.Scene {
 
   private layout(width: number, height: number) {
     this.arena?.setPosition(0, 0).setDisplaySize(width, height)
-    this.keeper?.setPosition(width * 0.5, height * 0.53).setDisplaySize(width * 0.17, height * 0.24)
+    if (this.keeper) {
+      this.keeper.setPosition(width * 0.5, height * 0.53).setDisplaySize(width * 0.17, height * 0.24)
+      this.keeperBaseScaleX = this.keeper.scaleX
+      this.keeperBaseScaleY = this.keeper.scaleY
+    }
     this.shooter?.setPosition(width * 0.34, height * 0.96).setDisplaySize(width * 0.19, height * 0.31)
     if (!this.currentProps?.animating) {
       this.ball?.setPosition(width * 0.5, height * 0.76).setDisplaySize(width * 0.065, width * 0.065)
@@ -65,7 +71,7 @@ class PenaltyScene extends Phaser.Scene {
       this.runUp?.stop()
       const w = this.scale.width, h = this.scale.height
       this.ball?.setPosition(w * 0.5, h * 0.76).setDisplaySize(w * 0.065, w * 0.065).setAngle(0).setAlpha(1)
-      this.keeper?.setPosition(w * 0.5, h * 0.53).setAngle(0).setScale(1)
+      this.keeper?.setPosition(w * 0.5, h * 0.53).setAngle(0).setDisplaySize(w * 0.17, h * 0.24)
       this.shooter?.setPosition(w * 0.34, h * 0.96).setAngle(0)
       return
     }
@@ -96,7 +102,9 @@ class PenaltyScene extends Phaser.Scene {
     }
 
     this.ball.setPosition(startX, startY).setDisplaySize(w * 0.065, w * 0.065).setAlpha(1).setAngle(0)
-    this.keeper.setPosition(w * 0.5, h * 0.53).setAngle(0).setScale(1)
+    this.keeper.setPosition(w * 0.5, h * 0.53).setAngle(0).setDisplaySize(w * 0.17, h * 0.24)
+    this.keeperBaseScaleX = this.keeper.scaleX
+    this.keeperBaseScaleY = this.keeper.scaleY
     this.shooter.setPosition(w * 0.34, h * 0.96).setAngle(0)
 
     // Keeper reacts as the shooter reaches the ball, with a lateral dive and a landing compression.
@@ -105,8 +113,8 @@ class PenaltyScene extends Phaser.Scene {
       x: w * [0.39, 0.5, 0.61][keeperZone],
       y: h * 0.53 + (keeperZone === 1 ? 0 : h * 0.015),
       angle: (keeperZone - 1) * -13,
-      scaleX: keeperZone === 1 ? 1 : 1.22,
-      scaleY: keeperZone === 1 ? 1 : 0.82,
+      scaleX: this.keeperBaseScaleX * (keeperZone === 1 ? 1 : 1.22),
+      scaleY: this.keeperBaseScaleY * (keeperZone === 1 ? 1 : 0.82),
       duration: 720,
       delay: 430,
       ease: 'Cubic.easeOut',
