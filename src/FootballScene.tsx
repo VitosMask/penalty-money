@@ -127,7 +127,7 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase }
     let raf=0
     const step=(now:number)=>{
       const t=Math.min(1,(now-start)/duration), eased=t*t*(3-2*t)
-      state.ball.position.set(targetX*eased,.34+Math.sin(t*Math.PI)*1.9,-5.25*eased+4.2)
+      state.ball.position.set(targetX*eased,.34+Math.sin(t*Math.PI)*1.9,-11.1*eased+4.2)
       state.ball.rotation.set(eased*5,eased*7,eased*3)
       state.keeper.position.set(keeperX*eased,Math.sin(t*Math.PI)*.65,-5.25)
       state.keeper.rotation.z=(keeperZone===0?1:keeperZone===2?-1:0)*eased*.65
