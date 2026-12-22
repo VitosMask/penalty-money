@@ -24,6 +24,7 @@ export default function App() {
   const [keeperZone, setKeeperZone] = useState<number | null>(null)
   const [ballZone, setBallZone] = useState<number | null>(null)
   const [shotQuality, setShotQuality] = useState<ShotQuality>(null)
+  const [plannedOutcome, setPlannedOutcome] = useState<Outcome | null>(null)
   const [log, setLog] = useState<LogItem[]>([])
   const [animating, setAnimating] = useState(false)
 
@@ -53,6 +54,7 @@ export default function App() {
       setBallZone(null)
       setKeeperZone(null)
       setShotQuality(null)
+      setPlannedOutcome(null)
       setZone(1)
       if (role === 'ТВОЙ УДАР') setPhase('defend')
       else if (round < 5) { setRound(v => v + 1); setPhase('shoot') }
@@ -66,28 +68,32 @@ export default function App() {
     const quality: ShotQuality = power < 34 ? 'weak' : power > 86 ? 'strong' : 'normal'
     const edgeMissChance = power < 45 ? (45 - power) / 35 * 0.12 : power > 78 ? (power - 78) / 22 * 0.72 : 0
     const miss = quality !== 'normal' || Math.random() < edgeMissChance
+    const result: Outcome = miss ? 'МИМО!' : keeper === zone ? 'СЕЙВ!' : 'ГОЛ!'
+    setPlannedOutcome(result)
     setShotQuality(quality)
     setKeeperZone(keeper)
     setBallZone(zone)
     setAnimating(true)
-    window.setTimeout(() => finishTurn(miss ? 'МИМО!' : keeper === zone ? 'СЕЙВ!' : 'ГОЛ!', 'ТВОЙ УДАР', round), 1600)
+    window.setTimeout(() => finishTurn(result, 'ТВОЙ УДАР', round), 1600)
   }
 
   function defend() {
     if (phase !== 'defend' || animating || outcome) return
     const aiShot = Math.floor(Math.random() * 3)
     const miss = Math.random() < 0.07
+    const result: Outcome = miss ? 'МИМО!' : aiShot === zone ? 'СЕЙВ!' : 'ГОЛ!'
+    setPlannedOutcome(result)
     setShotQuality(null)
     setBallZone(aiShot)
     setKeeperZone(zone)
     setAnimating(true)
-    window.setTimeout(() => finishTurn(miss ? 'МИМО!' : aiShot === zone ? 'СЕЙВ!' : 'ГОЛ!', 'УДАР СОПЕРНИКА', round), 1600)
+    window.setTimeout(() => finishTurn(result, 'УДАР СОПЕРНИКА', round), 1600)
   }
 
   function reset() {
     setPhase('shoot'); setZone(1); setPower(10); powerDirection.current = 1; setRound(1)
     setPlayerGoals(0); setAiGoals(0); setOutcome(null)
-    setKeeperZone(null); setBallZone(null); setShotQuality(null); setLog([]); setAnimating(false)
+    setKeeperZone(null); setBallZone(null); setShotQuality(null); setPlannedOutcome(null); setLog([]); setAnimating(false)
   }
 
   const isWin = playerGoals > aiGoals
@@ -109,7 +115,7 @@ export default function App() {
 
       <section className="arcade-field">
         <div className="field-banner"><span><i/> PENALTY ARENA</span><span>{phase === 'shoot' ? 'АТАКА' : phase === 'defend' ? 'ЗАЩИТА' : 'МАТЧ ОКОНЧЕН'}</span></div>
-        <FootballScene animating={animating} ballZone={ballZone} keeperZone={keeperZone} phase={phase} shotQuality={shotQuality} />
+        <FootballScene animating={animating} ballZone={ballZone} keeperZone={keeperZone} phase={phase} shotQuality={shotQuality} plannedOutcome={plannedOutcome} />
         {outcome && <div className={outcome === 'ГОЛ!' ? 'outcome-pop goal-pop' : 'outcome-pop'}><strong>{outcome}</strong><span>{outcome === 'ГОЛ!' ? 'МЯЧ В СЕТКЕ!' : outcome === 'СЕЙВ!' ? 'ОТЛИЧНАЯ РЕАКЦИЯ!' : shotQuality === 'weak' ? 'НЕ ДОКАТИЛСЯ ДО ВОРОТ' : shotQuality === 'strong' ? 'ПЕРЕЛЕТЕЛ ВОРОТА' : 'УШЁЛ МИМО ВОРОТ'}</span></div>}
       </section>
 
