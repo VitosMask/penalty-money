@@ -175,7 +175,7 @@ class PenaltyScene extends Phaser.Scene {
         // Perspective flight: accelerate toward goal, shrink ball, lift it, add spin and a moving ground shadow.
         const depth=Phaser.Math.Easing.Cubic.In(t)
         const x=Phaser.Math.Linear(startX,targetX,depth)
-        const y=Phaser.Math.Linear(startY,targetY,depth)-Math.sin(t*Math.PI)*h*(weak?.008:strong?.16:.09)
+        const y=Phaser.Math.Linear(startY,targetY,depth)-Math.sin(t*Math.PI)*h*(weak ? .008 : strong ? .16 : .09)
         const size=w*.035*(1-depth*.70)
         this.ball.setPosition(x,y).setDisplaySize(size,size).setAngle(t*1260)
         this.shadow?.setPosition(x,y+h*.025).setSize(size*1.35,size*.34).setAlpha(.35*(1-depth*.55))
