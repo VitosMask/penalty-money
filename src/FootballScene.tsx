@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 
-type Props = { animating: boolean; ballZone: number | null; keeperZone: number | null; phase: 'shoot' | 'defend' | 'finished' }
+type Props = { animating: boolean; ballZone: number | null; keeperZone: number | null; phase: 'shoot' | 'defend' | 'finished'; shotQuality: 'weak' | 'normal' | 'strong' | null }
 
-export default function FootballScene({ animating, ballZone, keeperZone, phase }: Props) {
+export default function FootballScene({ animating, ballZone, keeperZone, phase, shotQuality }: Props) {
   const host = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<{ ball: THREE.Group; keeper: THREE.Group; ballStart: THREE.Vector3; keeperStart: THREE.Vector3; kickLeg: THREE.Group; net: THREE.BufferGeometry; netBase: Float32Array } | null>(null)
 
@@ -184,13 +184,13 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase }
       state.kickLeg.rotation.x=kick
       const flight=Math.max(0,Math.min(1,(t-.22)/.68))
       const eased=flight*flight*(3-2*flight)
-      state.ball.position.set(targetX*eased,.34+Math.sin(flight*Math.PI)*1.85,-11.1*eased+4.2)
+      const travel = shotQuality === 'weak' ? 5.2 : shotQuality === 'strong' ? 12.8 : 11.1\n      const lift = shotQuality === 'weak' ? .35 : shotQuality === 'strong' ? 5.2 : 1.85\n      state.ball.position.set(targetX*eased,.34+Math.sin(flight*Math.PI)*lift+(shotQuality === 'strong' ? flight*2.2 : 0),-travel*eased+4.2)
       state.ball.rotation.set(eased*5,eased*7,eased*3)
       const dive=Math.max(0,Math.min(1,(t-.24)/.48))
       state.keeper.position.set(keeperX*dive,Math.sin(dive*Math.PI)*.65,-5.25)
       state.keeper.rotation.z=(keeperZone===0?1:keeperZone===2?-1:0)*dive*.65
       // The net bows backwards at the impact point and springs back.
-      const impact=Math.max(0,Math.min(1,(t-.82)/.18))
+      const impact=shotQuality === 'normal' ? Math.max(0,Math.min(1,(t-.82)/.18)) : 0
       const positions=state.net.attributes.position.array as Float32Array
       for(let i=0;i<positions.length;i+=3){
         const x=state.netBase[i],y=state.netBase[i+1],z=state.netBase[i+2]
