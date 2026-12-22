@@ -36,7 +36,8 @@ export default function App() {
   function shoot() {
     if (phase !== 'shoot' || animating || outcome) return
     const keeper = Math.floor(Math.random() * 3)
-    const miss = Math.random() < 0.055 || power < 16
+    const missChance = 0.04 + ((power - 10) / 90) * 0.26
+    const miss = Math.random() < missChance
     setKeeperZone(keeper)
     setBallZone(zone)
     setAnimating(true)
