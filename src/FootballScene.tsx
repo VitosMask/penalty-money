@@ -52,13 +52,42 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase, 
     line(arc)
     const spot=new THREE.Mesh(new THREE.CircleGeometry(.11,12),lineMat);spot.rotation.x=-Math.PI/2;spot.position.set(0,.025,4.2);scene.add(spot)
 
+    // Layered blue stadium stands with readable, cheering 2D crowd silhouettes.
     for(let row=0;row<5;row++){
-      const stand=new THREE.Mesh(new THREE.BoxGeometry(28,1.05,1.2),mat(row%2?'#0879bd':'#075d9d'))
-      stand.position.set(0,1.15+row*.72,-12.1-row*.82);scene.add(stand)
-      for(let j=0;j<54;j++){
-        const x=-13.2+j*.5+(row%2)*.2
-        const person=new THREE.Mesh(new THREE.SphereGeometry(.13,5,4),mat(['#e77b43','#f2c65d','#f0f0e8','#e95d51','#62a8e8'][(j+row*3)%5]))
-        person.position.set(x,1.9+row*.72,-12.1-row*.82);scene.add(person)
+      const stand=new THREE.Mesh(new THREE.BoxGeometry(28,1.05,.72),new THREE.MeshBasicMaterial({color:row%2?'#0875b9':'#07528f'}))
+      stand.position.set(0,1.1+row*.72,-12.1-row*.82);scene.add(stand)
+      for(let j=0;j<38;j++){
+        const x=-13.1+j*.71+(row%2)*.25
+        const crowdMat=new THREE.MeshBasicMaterial({color:['#07518e','#0b65a8','#104c82','#126cae'][(j+row*3)%4]})
+        const person=new THREE.Group()
+        const body=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,.48,5),crowdMat);body.position.y=.24;person.add(body)
+        const head=new THREE.Mesh(new THREE.CircleGeometry(.115,7),crowdMat);head.position.set(0,.55,.01);person.add(head)
+        const armL=new THREE.Mesh(new THREE.BoxGeometry(.09,.4,.08),crowdMat);armL.position.set(-.19,.47,0);armL.rotation.z=-.55;person.add(armL)
+        const armR=armL.clone();armR.position.x=.19;armR.rotation.z=.55;person.add(armR)
+        person.position.set(x,1.48+row*.72,-12.1-row*.82);scene.add(person)
+      }
+    }
+    // Continuous pitch-side advertising ribbon in front of the supporters.
+    const adMat=new THREE.MeshBasicMaterial({color:'#e9f2f4'})
+    const adBoard=new THREE.Mesh(new THREE.BoxGeometry(28,.62,.22),adMat)
+    adBoard.position.set(0,.82,-9.65);scene.add(adBoard)
+    const adCanvas=document.createElement('canvas');adCanvas.width=1024;adCanvas.height=128
+    const adCtx=adCanvas.getContext('2d')!
+    adCtx.fillStyle='#073e7e';adCtx.fillRect(0,0,1024,128)
+    adCtx.font='900 72px Arial';adCtx.textAlign='center';adCtx.textBaseline='middle'
+    for(let x=130;x<1024;x+=340){adCtx.fillStyle='#ffca28';adCtx.fillText('♛',x-100,64);adCtx.fillStyle='#ffffff';adCtx.fillText('PENALTY MONEY',x+55,64)}
+    const adTexture=new THREE.CanvasTexture(adCanvas);adTexture.colorSpace=THREE.SRGBColorSpace
+    const adFace=new THREE.Mesh(new THREE.PlaneGeometry(28,.62),new THREE.MeshBasicMaterial({map:adTexture}))
+    adFace.position.set(0,.82,-9.52);scene.add(adFace)
+    // Floodlight banks and their blue-white glow.
+    for(const side of [-1,1]){
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,6,6),new THREE.MeshBasicMaterial({color:'#b8d7e8'}))
+      pole.position.set(side*12.5,5.1,-12.5);scene.add(pole)
+      const bank=new THREE.Mesh(new THREE.BoxGeometry(2.4,.32,.22),new THREE.MeshBasicMaterial({color:'#d8efff'}))
+      bank.position.set(side*12.5,8.1,-12.5);scene.add(bank)
+      for(let k=0;k<6;k++){
+        const bulb=new THREE.Mesh(new THREE.SphereGeometry(.13,7,5),new THREE.MeshBasicMaterial({color:'#ffffff'}))
+        bulb.position.set(side*11.55+k*.38,8.1,-12.34);scene.add(bulb)
       }
     }
 
@@ -87,7 +116,7 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase, 
     scene.add(new THREE.LineSegments(netGeometry,netMat))
     const netBase=new Float32Array(netPositions)
 
-    const skin=mat('#d7a47d'), hair=mat('#33251f'), white=mat('#f3f5ef'), green=mat('#8bdc43'), orange=mat('#ed762b'), dark=mat('#17242b'), sock=mat('#e9eee8'), glove=mat('#f4f0d7')
+    const skin=mat('#d7a47d'), hair=mat('#33251f'), white=mat('#f3f5ef'), green=mat('#178c35'), orange=mat('#929eaa'), dark=mat('#17242b'), sock=mat('#e9eee8'), glove=mat('#f4f0d7')
     const addMesh=(g:THREE.Group,geo:THREE.BufferGeometry,material:THREE.Material,x:number,y:number,z:number,rz=0)=>{
       const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;g.add(m);return m
     }
@@ -119,7 +148,7 @@ export default function FootballScene({ animating, ballZone, keeperZone, phase, 
         addMesh(g,new THREE.BoxGeometry(.07,.55,.405),goalie?glove:green,s*.29,1.38,.205)
       }
       // Large shirt numbers on the front and back.
-      const numberMat=numberTexture(num,goalie?'#ffffff':'#8bdc43')
+      const numberMat=numberTexture(num,goalie?'#ffffff':'#17242b')
       const front=addMesh(g,new THREE.PlaneGeometry(.35,.43),numberMat,0,1.39,.222)
       front.rotation.y=0
       const back=addMesh(g,new THREE.PlaneGeometry(.35,.43),numberMat,0,1.39,-.222)
