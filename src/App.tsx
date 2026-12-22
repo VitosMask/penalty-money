@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import FootballScene from './FootballScene'
 import { Zap, Trophy, Shield, Target, RotateCcw, ArrowLeft, ArrowRight, ArrowUp, Hand } from 'lucide-react'
 
@@ -14,7 +14,21 @@ type LogItem = { n: number; role: string; outcome: Outcome }
 export default function App() {
   const [phase, setPhase] = useState<Phase>('shoot')
   const [zone, setZone] = useState(1)
-  const [power, setPower] = useState(76)
+  const [power, setPower] = useState(10)
+  const powerDirection = useRef(1)
+
+  useEffect(() => {
+    if (phase !== 'shoot' || animating || outcome) return
+    const timer = window.setInterval(() => {
+      setPower(current => {
+        let next = current + powerDirection.current * 2
+        if (next >= 100) { next = 100; powerDirection.current = -1 }
+        if (next <= 10) { next = 10; powerDirection.current = 1 }
+        return next
+      })
+    }, 28)
+    return () => window.clearInterval(timer)
+  }, [phase, animating, outcome])
   const [round, setRound] = useState(1)
   const [playerGoals, setPlayerGoals] = useState(0)
   const [aiGoals, setAiGoals] = useState(0)
@@ -51,8 +65,10 @@ export default function App() {
   function shoot() {
     if (phase !== 'shoot' || animating || outcome) return
     const keeper = Math.floor(Math.random() * 3)
-    const missChance = 0.04 + ((power - 10) / 90) * 0.26
-    const miss = Math.random() < missChance
+    const tooWeak = power < 34
+    const tooStrong = power > 86
+    const edgeMissChance = power < 45 ? (45 - power) / 35 * 0.12 : power > 78 ? (power - 78) / 22 * 0.72 : 0
+    const miss = tooWeak || tooStrong || Math.random() < edgeMissChance
     setKeeperZone(keeper)
     setBallZone(zone)
     setAnimating(true)
@@ -70,7 +86,7 @@ export default function App() {
   }
 
   function reset() {
-    setPhase('shoot'); setZone(1); setPower(76); setRound(1)
+    setPhase('shoot'); setZone(1); setPower(10); powerDirection.current = 1; setRound(1)
     setPlayerGoals(0); setAiGoals(0); setOutcome(null)
     setKeeperZone(null); setBallZone(null); setLog([]); setAnimating(false)
   }
@@ -112,8 +128,8 @@ export default function App() {
             <div className="zone-grid">
               {zones.map(({ name, icon: Icon }, i) => <button key={name} className={zone === i ? 'zone selected' : 'zone'} onClick={() => setZone(i)} disabled={animating || !!outcome}><Icon size={20}/><span>{name}</span></button>)}
             </div>
-            {phase === 'shoot' && <><div className="power-row"><span>СИЛА УДАРА</span><strong>{power}%</strong></div><input aria-label="Сила удара" type="range" min="10" max="100" value={power} onChange={e => setPower(Number(e.target.value))} disabled={animating || !!outcome}/><div className="range-labels"><span>ТЕХНИЧНО</span><span>МОЩНО</span></div></>}
-            {!outcome ? <button className="shoot-btn" onClick={phase === 'shoot' ? shoot : defend} disabled={animating}>{phase === 'shoot' ? <><Zap size={18} fill="currentColor"/> ПРОБИТЬ</> : <><Hand size={18}/> ПРЫГНУТЬ И ОТБИТЬ</>}</button> : <div className={outcome === 'ГОЛ!' ? 'result success' : 'result'}><strong>{outcome}</strong><span>{outcome === 'ГОЛ!' ? 'Мяч в сетке!' : outcome === 'СЕЙВ!' ? 'Отличная реакция!' : 'Мяч прошёл мимо ворот.'}</span></div>}
+            {phase === 'shoot' && <><div className="power-row"><span>СИЛА УДАРА</span><strong>{power}%</strong></div><div className="power-meter" aria-label={`Сила удара ${power}%`}><div className="power-meter-track"><div className="power-meter-fill" style={{ width: `${power}%` }}/><div className="power-optimal" /></div></div><div className="range-labels"><span>СЛАБО — НЕ ДОКАТИТСЯ</span><span>СИЛЬНО — МИМО</span></div><div className="power-hint">Нажми «ПРОБИТЬ», когда шкала в зелёной зоне</div></>}
+            {!outcome ? <button className="shoot-btn" onClick={phase === 'shoot' ? shoot : defend} disabled={animating}>{phase === 'shoot' ? <><Zap size={18} fill="currentColor"/> ПРОБИТЬ</> : <><Hand size={18}/> ПРЫГНУТЬ И ОТБИТЬ</>}</button> : <div className={outcome === 'ГОЛ!' ? 'result success' : 'result'}><strong>{outcome}</strong><span>{outcome === 'ГОЛ!' ? 'Мяч в сетке!' : outcome === 'СЕЙВ!' ? 'Отличная реакция!' : power < 34 ? 'Слишком слабый удар — мяч не докатился до ворот.' : power > 86 ? 'Слишком сильный удар — мяч перелетел ворота.' : 'Мяч прошёл мимо ворот.'}</span></div>}
             {animating && <div className="action-status">УДАР! СМОТРИ ЗА МЯЧОМ…</div>}
           </> : <div className="final-result"><strong>{isWin ? 'ПОБЕДА!' : isDraw ? 'НИЧЬЯ!' : 'ПОРАЖЕНИЕ'}</strong><p>Итоговый счёт {playerGoals} : {aiGoals}</p><button className="shoot-btn" onClick={reset}><RotateCcw size={16}/> ИГРАТЬ ЕЩЁ</button></div>}
           <div className="tip"><Shield size={15}/> Сначала пробей пенальти, затем встань на ворота и попробуй отбить удар соперника.</div>
