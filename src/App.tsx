@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import FootballScene from './FootballScene'
+import FootballScene from './PhaserFootballScene'
 import { ArrowLeft, ArrowRight, ArrowUp, Shield, Zap, RotateCcw, Trophy } from 'lucide-react'
 
 const zones = [
