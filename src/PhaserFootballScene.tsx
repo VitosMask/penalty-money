@@ -84,7 +84,7 @@ class PenaltyScene extends Phaser.Scene {
       targetY = zone === 1 ? h * 0.24 : h * 0.36
     }
 
-    this.ball.setPosition(startX, startY).setDisplaySize(w * 0.065, w * 0.065).setAlpha(1).setScale(1)
+    this.ball.setPosition(startX, startY).setDisplaySize(w * 0.065, w * 0.065).setAlpha(1)
     this.keeper.setPosition(w * 0.5, h * 0.53).setAngle(0)
     this.shooter.setAngle(0)
 
@@ -111,7 +111,7 @@ class PenaltyScene extends Phaser.Scene {
         const arc = Math.sin(t * Math.PI) * (weak ? h * 0.006 : strong ? h * 0.10 : h * 0.045)
         const x = startX + (targetX - startX) * t
         const y = startY + (targetY - startY) * t - arc
-        this.ball.setPosition(x, y).setAngle(t * 1080).setScale(1 - t * 0.3)
+        this.ball.setPosition(x, y).setAngle(t * 1080).setDisplaySize(w * 0.065 * (1 - t * 0.3), w * 0.065 * (1 - t * 0.3))
         if (!collisionChecked && t >= 0.68) {
           collisionChecked = true
           const keeperCenterY = this.keeper.y - h * 0.12
