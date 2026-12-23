@@ -14,7 +14,7 @@ export default function App() {
           />
           <img
             className="goalkeeper"
-            src="/penalty-money/Вратарь%20в%20жёлтой%20форме.png"
+            src="/penalty-money/Jalkapallomaalivahti%20valmis%20torjuntaan.png"
             alt="Вратарь в жёлтой форме"
           />
         </div>
