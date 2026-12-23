@@ -24,7 +24,7 @@ export default function App() {
           />
           <img
             className="shooter"
-            src="/penalty-money/shooter10_transparent.png"
+            src="/penalty-money/Футболист%20в%20бело-зелёной%20форме%20%E2%84%9610.png"
             alt="Бьющий игрок номер 10"
           />
         </div>
