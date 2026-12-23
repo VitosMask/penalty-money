@@ -12,7 +12,7 @@ export default function App() {
             src="/penalty-money/Симметричный футбольный стадион с воротами.png"
             alt="Футбольный стадион с воротами, газоном и трибунами"
           />
-          <svg className="match-ball" viewBox="0 0 100 100" role="img" aria-label="Футбольный мяч">
+          <svg className="match-ball" width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="Футбольный мяч">
             <defs>
               <radialGradient id="ballLight" cx="32%" cy="24%" r="78%">
                 <stop offset="0%" stopColor="#ffffff" />
