@@ -52,11 +52,21 @@ export default function App() {
       // Keep the ball travelling toward the goal plane: it must finish inside the goal,
       // not fall back toward the camera as the previous sine-only path did.
       const startY = 67.2;
-      const goalY = 37.5;
-      const arc = 7.5 * Math.sin(Math.PI * t);
+      // Power changes the actual destination: weak shots stop on the pitch,
+      // accurate shots reach the goal plane, and overhit shots fly above it.
+      const weakShot = motion.power < 42;
+      const overhitShot = motion.power > 82;
+      const goalY = weakShot
+        ? 67.2 - (motion.power / 42) * 13.5
+        : overhitShot
+          ? 37.5 - ((motion.power - 82) / 18) * 15
+          : 37.5;
+      const arcHeight = weakShot ? 2.2 : overhitShot ? 12 : 7.5;
+      const arc = arcHeight * Math.sin(Math.PI * t);
       const y = startY + (goalY - startY) * ease - arc;
-      // Perspective is subtle: retain a readable ball size all the way to the net.
-      const scale = 1 - 0.24 * ease;
+      // Perspective stays restrained; the ball remains clearly visible at the end.
+      const endScale = weakShot ? 0.88 : overhitShot ? 0.66 : 0.76;
+      const scale = 1 - (1 - endScale) * ease;
       const dive = motion.keeperSide === 'left' ? -1 : motion.keeperSide === 'right' ? 1 : 0;
       setVisual({
         ballX: x, ballY: y, ballScale: scale,
