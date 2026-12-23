@@ -14,7 +14,7 @@ type Props = {
 }
 
 class PenaltyScene extends Phaser.Scene {
-  private stage!: Phaser.GameObjects.Graphics
+  private background?: Phaser.GameObjects.Image
   private keeper?: Phaser.GameObjects.Image
   private shooter?: Phaser.GameObjects.Image
   private ball?: Phaser.GameObjects.Image
@@ -29,13 +29,14 @@ class PenaltyScene extends Phaser.Scene {
   constructor() { super('PenaltyScene') }
 
   preload() {
+    this.load.image('arena', '/penalty-money/penalty-arena.svg')
     this.load.image('keeper', '/penalty-money/player_goalkeeper.png')
     this.load.image('shooter', '/penalty-money/player_shooter10.png')
     this.load.image('ball', '/penalty-money/soccer_ball.png')
   }
 
   create() {
-    this.stage = this.add.graphics()
+    this.background = this.add.image(0, 0, 'arena').setOrigin(0).setDepth(0)
     this.keeper = this.add.image(400, 335, 'keeper').setOrigin(.5, 1)
     this.shooter = this.add.image(400, 580, 'shooter').setOrigin(.5, 1)
     this.shadow = this.add.ellipse(400, 480, 36, 12, 0x10220b, .35)
@@ -50,56 +51,7 @@ class PenaltyScene extends Phaser.Scene {
   }
 
   private drawStage(w: number, h: number) {
-    const g = this.stage
-    g.clear()
-    // Deep blue roof and curved illuminated stadium tiers.
-    g.fillGradientStyle(0x06182e, 0x06182e, 0x123e77, 0x123e77, 1)
-    g.fillRect(0, 0, w, h * .53)
-    g.fillStyle(0x0b2d58, 1)
-    g.fillEllipse(w * .5, h * .23, w * 1.2, h * .42)
-    for (let i = 0; i < 3; i++) {
-      const y = h * (.19 + i * .105)
-      g.lineStyle(Math.max(3, w * .009), [0x38b7ff,0x1688df,0x0b5aa7][i], 1)
-      g.strokeEllipse(w * .5, y, w * (1.22 - i * .06), h * .26)
-      g.fillStyle(0x1c70bb, .65)
-      for (let j = 0; j < 42; j++) {
-        const x = w * (j / 42)
-        const sy = y + Math.sin(j * 2.4) * h * .018
-        g.fillCircle(x, sy, Math.max(1.5, w * .0028))
-        g.fillTriangle(x - 3, sy, x + 3, sy, x, sy - 12)
-      }
-    }
-    // Floodlights.
-    for (const x of [w * .08, w * .92]) {
-      g.fillStyle(0x69d7ff, .16); g.fillCircle(x, h * .12, w * .09)
-      for (let i = 0; i < 7; i++) g.fillStyle(0xffffff, .95).fillCircle(x + (i % 3 - 1) * w * .018, h * (.085 + Math.floor(i / 3) * .025), Math.max(2,w*.004))
-    }
-    // Pitch and perspective bands.
-    g.fillGradientStyle(0x168d1a, 0x168d1a, 0x42c72b, 0x42c72b, 1)
-    g.fillRect(0, h * .49, w, h * .51)
-    for (let i = 0; i < 8; i++) {
-      g.fillStyle(i % 2 ? 0x11851a : 0x65d43b, .23)
-      g.fillRect(i * w / 8, h * .49, w / 8, h * .51)
-    }
-    // Penalty box and arc.
-    g.lineStyle(Math.max(2,w*.004), 0xf3fff0, .95)
-    g.strokePoints([{x:w*.05,y:h*.76},{x:w*.95,y:h*.76},{x:w*.91,y:h*.96},{x:w*.09,y:h*.96},{x:w*.05,y:h*.76}], true)
-    g.strokeEllipse(w*.5,h*.94,w*.78,h*.20)
-    g.fillStyle(0xffffff,1); g.fillCircle(w*.5,h*.58,Math.max(3,w*.006))
-    // Goal posts and net. Drawn as an actual layered object, not baked into a player image.
-    const left=w*.285, right=w*.715, top=h*.205, bottom=h*.51
-    this.goal={left,right,top,bottom}
-    g.fillStyle(0x07121c,.22); g.fillRect(left-w*.012,top,bottom?right-left+w*.024:0,bottom-top+w*.01)
-    g.lineStyle(Math.max(2,w*.004),0xeaf7ff,.95)
-    g.strokeRect(left,top,right-left,bottom-top)
-    g.lineStyle(1,0xd7efff,.62)
-    for(let i=1;i<15;i++){const x=left+(right-left)*i/15;g.lineBetween(x,top,x,bottom)}
-    for(let i=1;i<9;i++){const y=top+(bottom-top)*i/9;g.lineBetween(left,y,right,y)}
-    g.lineStyle(Math.max(3,w*.006),0xffffff,1)
-    g.lineBetween(left,top,left,bottom);g.lineBetween(right,top,right,bottom);g.lineBetween(left,top,right,top)
-    // Turf foreground subtle highlights.
-    g.lineStyle(2,0xa7f36a,.35)
-    for(let i=0;i<5;i++) g.lineBetween(w*(.1+i*.2),h*.52,w*(.05+i*.22),h)
+    this.background?.setPosition(0, 0).setDisplaySize(w, h)
   }
 
   private layout(width: number, height: number) {
