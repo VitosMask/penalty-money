@@ -49,8 +49,14 @@ export default function App() {
       const ease = 1 - Math.pow(1 - t, 2.2);
       const targetX = SIDE_X[motion.side];
       const x = 50 + (targetX - 50) * ease;
-      const y = 67.2 - 30 * Math.sin(Math.PI * Math.min(1, t * 1.08)) - 1.5 * ease;
-      const scale = 1 - 0.62 * ease;
+      // Keep the ball travelling toward the goal plane: it must finish inside the goal,
+      // not fall back toward the camera as the previous sine-only path did.
+      const startY = 67.2;
+      const goalY = 37.5;
+      const arc = 7.5 * Math.sin(Math.PI * t);
+      const y = startY + (goalY - startY) * ease - arc;
+      // Perspective is subtle: retain a readable ball size all the way to the net.
+      const scale = 1 - 0.24 * ease;
       const dive = motion.keeperSide === 'left' ? -1 : motion.keeperSide === 'right' ? 1 : 0;
       setVisual({
         ballX: x, ballY: y, ballScale: scale,
