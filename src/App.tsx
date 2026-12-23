@@ -22,6 +22,11 @@ export default function App() {
             src="/penalty-money/Jalkapallomaalivahti%20valmis%20torjuntaan.png"
             alt="Вратарь в жёлтой форме"
           />
+          <img
+            className="shooter"
+            src="/penalty-money/shooter10_transparent.png"
+            alt="Бьющий игрок номер 10"
+          />
         </div>
       </section>
     </main>
