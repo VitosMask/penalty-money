@@ -5,7 +5,7 @@ export default function App() {
       <h1>PENALTY <span>MONEY</span></h1>
     </header>
     <section className="stadium" aria-label="Penalty Money stadium">
-      <img src="/penalty-money/penalty-arena.svg" alt="Ночной футбольный стадион с воротами и футбольным полем" />
+      <img src="/penalty-money/Симметричный футбольный стадион с воротами.png" alt="Футбольный стадион с воротами, газоном и трибунами" />
     </section>
   </main>
 }
