@@ -83,9 +83,10 @@ export default function App() {
     if (phase !== 'shoot' || busy) return;
     const kickPower = powerRef.current;
     setMessage('УДАР!');
-    startMotion({ kind: 'player', side: direction, power: kickPower, started: performance.now() }, () => {
+    const aiKeeperSide = SIDES[Math.floor(Math.random() * SIDES.length)];
+    startMotion({ kind: 'player', side: direction, keeperSide: aiKeeperSide, power: kickPower, started: performance.now() }, () => {
       const accurate = kickPower >= 42 && kickPower <= 82;
-      const saved = accurate && Math.random() < 0.32;
+      const saved = accurate && aiKeeperSide === direction;
       const scored = accurate && !saved;
       if (scored) setPlayerScore(v => v + 1);
       setLastResult(scored ? 'ГОЛ!' : saved ? 'ВРАТАРЬ ОТБИЛ!' : kickPower < 42 ? 'СЛАБЫЙ УДАР' : 'ПЕРЕЛЁТ!');
