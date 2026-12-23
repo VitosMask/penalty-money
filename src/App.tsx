@@ -48,25 +48,42 @@ export default function App() {
       const t = Math.min(1, (now - start) / duration);
       const ease = 1 - Math.pow(1 - t, 2.2);
       const targetX = SIDE_X[motion.side];
-      const x = 50 + (targetX - 50) * ease;
-      // Keep the ball travelling toward the goal plane: it must finish inside the goal,
-      // not fall back toward the camera as the previous sine-only path did.
       const startY = 67.2;
-      // Power changes the actual destination: weak shots stop on the pitch,
-      // accurate shots reach the goal plane, and overhit shots fly above it.
-      const weakShot = motion.power < 42;
-      const overhitShot = motion.power > 82;
-      const goalY = weakShot
-        ? 67.2 - (motion.power / 42) * 13.5
-        : overhitShot
-          ? 37.5 - ((motion.power - 82) / 18) * 15
-          : 37.5;
-      const arcHeight = weakShot ? 2.2 : overhitShot ? 12 : 7.5;
-      const arc = arcHeight * Math.sin(Math.PI * t);
-      const y = startY + (goalY - startY) * ease - arc;
-      // Perspective stays restrained; the ball remains clearly visible at the end.
-      const endScale = weakShot ? 0.88 : overhitShot ? 0.66 : 0.76;
-      const scale = 1 - (1 - endScale) * ease;
+      const weakShot = motion.kind === 'player' && motion.power < 42;
+      const overhitShot = motion.kind === 'player' && motion.power > 82;
+
+      // Three visibly different flight paths:
+      // weak: short roll that stops well before the goal;
+      // normal: reaches the selected area of the goal;
+      // overhit: rises above the crossbar or bends wide outside the posts.
+      let x: number;
+      let y: number;
+      let scale: number;
+
+      if (weakShot) {
+        const roll = 1 - Math.pow(1 - t, 2.4);
+        const travel = 5 + (motion.power / 42) * 7;
+        x = 50 + (targetX - 50) * roll * 0.28;
+        y = startY - travel * roll;
+        // A tiny settling movement makes it read as a ball losing speed on grass.
+        y += t > 0.78 ? Math.sin((t - 0.78) * Math.PI * 5) * 0.22 : 0;
+        scale = 1 - 0.07 * roll;
+      } else if (overhitShot) {
+        const fly = 1 - Math.pow(1 - t, 1.65);
+        const excess = (motion.power - 82) / 18;
+        const wideDirection = motion.side === 'left' ? -1 : motion.side === 'right' ? 1 : (Math.random() < 0.5 ? -1 : 1);
+        const lateralMiss = motion.side === 'center' ? 13 + 7 * excess : 18 + 10 * excess;
+        x = 50 + (targetX - 50) * fly + wideDirection * lateralMiss * fly;
+        // Crosses the goal plane far above the crossbar, not into the net.
+        y = startY - (43 + 13 * excess) * fly - 8 * Math.sin(Math.PI * t);
+        scale = 1 - 0.38 * fly;
+      } else {
+        const fly = 1 - Math.pow(1 - t, 2.2);
+        const arc = 7.5 * Math.sin(Math.PI * t);
+        x = 50 + (targetX - 50) * fly;
+        y = startY + (37.5 - startY) * fly - arc;
+        scale = 1 - 0.24 * fly;
+      }
       const dive = motion.keeperSide === 'left' ? -1 : motion.keeperSide === 'right' ? 1 : 0;
       setVisual({
         ballX: x, ballY: y, ballScale: scale,
