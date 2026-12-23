@@ -3,17 +3,46 @@
 *{box-sizing:border-box}
 html,body,#root{margin:0;width:100%;min-width:320px;min-height:100%;height:100%;background:#050d18}
 body{overflow:hidden}
-.game-screen{width:100%;height:100svh;min-height:520px;display:flex;flex-direction:column;background:#061322}
-.game-header{height:68px;flex:0 0 68px;display:flex;align-items:center;justify-content:center;gap:12px;background:#061525;border-bottom:1px solid #18334c;z-index:2}
-.brand-ball{font-size:29px;line-height:1}
+button{font:inherit}
+.game-screen{width:100%;height:100svh;min-height:560px;display:flex;flex-direction:column;background:#061322;overflow:hidden}
+.game-header{height:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:center;gap:10px;background:#061525;border-bottom:1px solid #18334c;position:relative;z-index:2}
+.brand-ball{font-size:27px;line-height:1}
 .game-header h1{font-size:clamp(18px,4.5vw,25px);font-weight:900;letter-spacing:.045em;margin:0;color:#f7fbff}
 .game-header h1 span{color:#a7ee35}
-.stadium{flex:1;min-height:0;width:100%;overflow:hidden;background:#061b32;display:flex;align-items:center;justify-content:center}
+.score-pill{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;gap:8px;align-items:center;background:#102b42;border:1px solid #34516a;border-radius:10px;padding:7px 11px;font-size:19px}
+.score-pill b:first-child{color:#a7ee35}.score-pill i{font-style:normal;color:#8da2b5}
+.match-bar{height:57px;flex:0 0 57px;background:linear-gradient(100deg,#9b470c,#d27b1b,#9b470c);border:2px solid #f6c56a;border-radius:0 0 17px 17px;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:5px 13px;gap:8px;z-index:1}
+.match-bar>div:first-child{display:flex;flex-direction:column;align-items:center;min-width:48px}
+.match-bar small{font-size:9px;letter-spacing:.18em;font-weight:800;opacity:.8}
+.match-bar strong{font-size:21px;font-weight:900}
+.turn-label{font-size:clamp(10px,2.7vw,14px);font-weight:900;letter-spacing:.08em;text-align:center;flex:1}
+.teams{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:900;white-space:nowrap}
+.teams b{font-size:18px}
+.stadium{flex:1;min-height:150px;width:100%;overflow:hidden;background:#061b32;display:flex;align-items:center;justify-content:center}
 .stadium-art{position:relative;width:100%;max-height:100%;aspect-ratio:3/2;flex:0 0 auto;overflow:hidden}
 .stadium-background{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
-.match-ball{position:absolute;display:block;z-index:5;left:50%;top:67.2%;width:5.5%;height:auto;aspect-ratio:1/1;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));pointer-events:none}
-.goalkeeper{position:absolute;z-index:2;left:50%;bottom:49%;height:48%;width:14%;object-fit:contain;object-position:center bottom;transform:translateX(-50%);pointer-events:none}
-@media (max-aspect-ratio:3/4){.game-header{height:64px;flex-basis:64px}.stadium-art{width:min(100%,150svh)}}
-
-/* Number 10: double the previous rendered height while keeping the full figure visible. */
+.match-ball{position:absolute;display:block;z-index:5;left:50%;top:67.2%;width:5.5%;height:auto;aspect-ratio:1/1;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));pointer-events:none;object-fit:contain}
+.goalkeeper{position:absolute;z-index:2;left:50%;bottom:49%;height:48%;width:14%;object-fit:contain;object-position:center bottom;transform:translateX(-50%);transform-origin:center bottom;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
 .shooter{position:absolute;z-index:4;left:37.5%;bottom:1.5%;height:54%;width:auto;max-width:40%;object-fit:contain;object-position:center bottom;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.28));pointer-events:none}
+.controls{flex:0 0 auto;background:linear-gradient(180deg,#102b3e,#091b2b);border:1px solid #35536a;border-radius:17px 17px 0 0;padding:12px 14px max(14px,env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(0,0,0,.22)}
+.control-heading{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.control-heading span,.power-title span{font-size:10px;letter-spacing:.17em;font-weight:900;color:#9eb3c2}
+.control-heading b{font-size:clamp(19px,5vw,25px);font-weight:900;letter-spacing:.02em}
+.direction-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.direction{height:56px;border:2px solid #607c8e;border-radius:12px;background:#1a3b50;color:#f1f7fa;font-size:25px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 4px 0 #0b1c29;cursor:pointer}
+.direction span{font-size:clamp(10px,2.8vw,13px);letter-spacing:.08em}
+.direction.active{background:linear-gradient(#ffe36b,#ffb91e);border-color:#ffe28a;color:#14202b;box-shadow:0 4px 0 #9c6710}
+.direction:disabled,.action-button:disabled{opacity:.65}
+.power-title{display:flex;align-items:center;justify-content:space-between;margin:15px 0 7px}
+.power-title b{font-size:20px;color:#ffd43b}
+.power-track{height:17px;border-radius:20px;border:2px solid #d6e0e6;background:linear-gradient(90deg,#e4483c 0%,#f4b52a 32%,#9eea39 50%,#f4b52a 68%,#e4483c 100%);position:relative;overflow:visible}
+.power-zone{position:absolute;left:43%;width:14%;height:100%;background:rgba(255,255,255,.17)}
+.power-marker{position:absolute;top:-3px;width:4px;height:19px;background:#fff;border:1px solid #172b3b;box-shadow:0 0 0 1px rgba(0,0,0,.35);transform:translateX(-50%);border-radius:2px}
+.power-labels{display:flex;justify-content:space-between;margin:5px 0 10px;font-size:9px;font-weight:900;color:#9eb3c2;letter-spacing:.08em}
+.power-labels span:nth-child(2){color:#a8ed42}
+.action-button{width:100%;height:57px;border:2px solid #ffe58b;border-radius:13px;background:linear-gradient(#ffdf56,#ffb91b);color:#182330;font-size:clamp(16px,4.5vw,21px);font-weight:900;letter-spacing:.07em;box-shadow:0 5px 0 #98640d;cursor:pointer}
+.action-button:active{transform:translateY(2px);box-shadow:0 3px 0 #98640d}
+.final-result{text-align:center}.final-result h2{margin:0 0 5px;font-size:26px}.final-result p{margin:0 0 12px;color:#c5d3dc;font-weight:700}
+.last-result{text-align:center;color:#ffe17a;font-size:12px;font-weight:900;letter-spacing:.1em;margin-top:8px}
+@media (max-height:700px){.controls{padding-top:8px}.direction{height:47px}.control-heading{margin-bottom:7px}.power-title{margin-top:10px}.action-button{height:49px}.match-bar{height:50px;flex-basis:50px}}
+@media (max-width:390px){.score-pill{right:7px;padding:5px 7px;font-size:16px}.game-header{justify-content:flex-start;padding-left:13px}.game-header h1{font-size:18px}.teams{gap:4px;font-size:8px}}
