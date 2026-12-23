@@ -12,26 +12,11 @@ export default function App() {
             src="/penalty-money/Симметричный футбольный стадион с воротами.png"
             alt="Футбольный стадион с воротами, газоном и трибунами"
           />
-          <svg className="match-ball" width="100" height="100" viewBox="0 0 100 100" role="img" aria-label="Футбольный мяч">
-            <defs>
-              <radialGradient id="ballLight" cx="32%" cy="24%" r="78%">
-                <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="72%" stopColor="#f1f3f5" />
-                <stop offset="100%" stopColor="#aeb6bf" />
-              </radialGradient>
-              <filter id="ballShadow" x="-60%" y="-60%" width="220%" height="240%">
-                <feGaussianBlur stdDeviation="3" />
-              </filter>
-            </defs>
-            <ellipse cx="51" cy="91" rx="29" ry="6" fill="#061322" opacity=".38" filter="url(#ballShadow)" />
-            <circle cx="50" cy="47" r="39" fill="url(#ballLight)" stroke="#202832" strokeWidth="3" />
-            <path d="M50 25 64 35 59 51 41 51 36 35Z" fill="#202832" />
-            <path d="m50 8 13 4 1 11-14 2-14-2 1-11Z" fill="#202832" />
-            <path d="m13 31 12-10 12 7-1 16-14 6-12-8Z" fill="#202832" />
-            <path d="m75 28 12 11-3 15-15-3-7-16Z" fill="#202832" />
-            <path d="m23 68 18-17 18 0 15 18-9 16-29 1Z" fill="#202832" />
-            <path d="m36 12 14-4 14 4-1 11-13 2-14-2Z" fill="none" stroke="#202832" strokeWidth="2" opacity=".5" />
-          </svg>
+          <img
+            className="match-ball"
+            src="/penalty-money/%D0%A0%D0%B5%D0%B0%D0%BB%D0%B8%D1%81%D1%82%D0%B8%D1%87%D0%BD%D1%8B%D0%B9%20%D1%84%D1%83%D1%82%D0%B1%D0%BE%D0%BB%D1%8C%D0%BD%D1%8B%D0%B9%20%D0%BC%D1%8F%D1%87%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B7%D1%80%D0%B0%D1%87%D0%BD%D0%BE%D0%BC%20%D1%84%D0%BE%D0%BD%D0%B5.png"
+            alt="Футбольный мяч"
+          />
           <img
             className="goalkeeper"
             src="/penalty-money/Jalkapallomaalivahti%20valmis%20torjuntaan.png"
