@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 type Side = 'left' | 'center' | 'right';
-type Motion = { kind: 'player' | 'opponent'; side: Side; power: number; started: number };
+type Motion = { kind: 'player' | 'opponent'; side: Side; keeperSide: Side; power: number; started: number };
 type Visual = { ballX: number; ballY: number; ballScale: number; shooterX: number; keeperX: number; keeperTilt: number; keeperScaleY: number };
 
 const SIDES: Side[] = ['left', 'center', 'right'];
@@ -51,7 +51,7 @@ export default function App() {
       const x = 50 + (targetX - 50) * ease;
       const y = 67.2 - 30 * Math.sin(Math.PI * Math.min(1, t * 1.08)) - 1.5 * ease;
       const scale = 1 - 0.62 * ease;
-      const dive = motion.kind === 'player' ? (motion.side === 'left' ? -1 : motion.side === 'right' ? 1 : 0) : (motion.side === 'left' ? -1 : motion.side === 'right' ? 1 : 0);
+      const dive = motion.keeperSide === 'left' ? -1 : motion.keeperSide === 'right' ? 1 : 0;
       setVisual({
         ballX: x, ballY: y, ballScale: scale,
         shooterX: motion.kind === 'player' ? 37.5 + 12 * Math.min(1, t * 2.5) : 37.5,
@@ -104,7 +104,7 @@ export default function App() {
     if (phase !== 'defend' || busy) return;
     const aiSide = SIDES[Math.floor(Math.random() * SIDES.length)];
     setMessage('СОПЕРНИК БЬЁТ!');
-    startMotion({ kind: 'opponent', side: aiSide, power: 62, started: performance.now() }, () => {
+    startMotion({ kind: 'opponent', side: aiSide, keeperSide: diveDirection, power: 62, started: performance.now() }, () => {
       const saved = diveDirection === aiSide;
       if (!saved) setAiScore(v => v + 1);
       setLastResult(saved ? 'ТЫ ОТБИЛ УДАР!' : 'СОПЕРНИК ЗАБИЛ');
